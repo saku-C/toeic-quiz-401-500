@@ -728,6 +728,17 @@ html_content = f'''<!DOCTYPE html>
       margin: 0.75rem 0;
     }}
 
+    .result-sub {{
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }}
+
+    .result-accuracy {{
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #334155;
+    }}
+
     .result-actions {{
       display: flex;
       justify-content: center;
@@ -798,6 +809,61 @@ html_content = f'''<!DOCTYPE html>
       gap: 0.5rem;
     }}
 
+    .wordbook-title {{
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }}
+
+    .word-no {{
+      font-weight: 800;
+      color: #1e3a8a;
+      font-size: 0.85rem;
+      margin-right: 0.45rem;
+    }}
+
+    .word-en {{
+      font-size: 1.1rem;
+      color: #0f172a;
+    }}
+
+    .word-pos {{
+      font-size: 0.78rem;
+      background: #f1f5f9;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      margin-left: 0.45rem;
+      color: #475569;
+    }}
+
+    .word-meaning {{
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #2563eb;
+      margin-bottom: 0.3rem;
+    }}
+
+    .word-ex-en {{
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.15rem;
+    }}
+
+    .word-ex-ja {{
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-bottom: 0.3rem;
+    }}
+
+    .word-notes {{
+      font-size: 0.78rem;
+      background: #f8fafc;
+      padding: 0.3rem 0.55rem;
+      border-radius: 4px;
+      color: #475569;
+    }}
+
     /* モーダル */
     .modal-overlay {{
       position: fixed;
@@ -818,6 +884,17 @@ html_content = f'''<!DOCTYPE html>
       overflow-y: auto;
       padding: 1.25rem;
       box-shadow: var(--shadow-lg);
+    }}
+
+    .modal-title {{
+      font-size: 1.05rem;
+      font-weight: 700;
+    }}
+
+    .modal-sub {{
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
     }}
     .modal-grid {{
       display: grid;
@@ -1361,6 +1438,13 @@ html_content = f'''<!DOCTYPE html>
       color: #fef08a;
       box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
     }}
+    body.hyper-turbo .btn-audio:hover,
+    body.hyper-turbo .btn-audio-sm:hover {{
+      background: linear-gradient(180deg, #b91c1c 0%, #6b21a8 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+    }}
 
     body.hyper-turbo .choice-btn {{
       background: linear-gradient(180deg, rgba(42, 12, 59, 0.92) 0%, rgba(20, 4, 28, 0.94) 52%, rgba(36, 5, 16, 0.94) 100%);
@@ -1434,20 +1518,112 @@ html_content = f'''<!DOCTYPE html>
       color: #facc15;
       text-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
     }}
-    body.hyper-turbo .word-card {{
-      background: #140520;
-      border-color: #7e22ce;
-      color: #fef9c3;
+    body.hyper-turbo .result-sub {{
+      color: #e9d5ff;
+    }}
+    body.hyper-turbo .result-accuracy {{
+      color: #fef08a;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.65);
+    }}
+    body.hyper-turbo .wordbook-title {{
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.9), 0 0 18px rgba(168, 85, 247, 0.65);
     }}
     body.hyper-turbo .search-box {{
-      background: #0d0217;
-      border-color: #a855f7;
+      background: rgba(13, 2, 23, 0.92);
+      border: 1.5px solid #a855f7;
       color: #fef9c3;
+      box-shadow: inset 0 0 10px rgba(168, 85, 247, 0.28);
+    }}
+    body.hyper-turbo .search-box::placeholder {{
+      color: #c084fc;
+    }}
+    body.hyper-turbo .search-box:focus {{
+      border-color: #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.65), inset 0 0 10px rgba(220, 38, 38, 0.25);
+    }}
+    body.hyper-turbo #wordListContainer {{
+      scrollbar-color: #a855f7 #12041c;
+    }}
+    body.hyper-turbo .word-card {{
+      background: linear-gradient(135deg, rgba(26, 6, 38, 0.94) 0%, rgba(16, 4, 24, 0.96) 65%, rgba(44, 7, 18, 0.92) 100%);
+      border: 1.5px solid #9333ea;
+      box-shadow: 0 0 10px rgba(147, 51, 234, 0.32), inset 0 1px 0 rgba(250, 204, 21, 0.14);
+      color: #fef9c3;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }}
+    body.hyper-turbo .word-card:hover {{
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55), 0 0 22px rgba(220, 38, 38, 0.45);
+    }}
+    body.hyper-turbo .word-no {{
+      color: #fde047;
+      background: linear-gradient(90deg, #450a0a, #3b0764);
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      padding: 0.08rem 0.42rem;
+      border-radius: 4px;
+      text-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
+    }}
+    body.hyper-turbo .word-en {{
+      color: #fef9c3;
+      font-style: italic;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.9), 0 1px 0 #000000;
+      letter-spacing: 0.01em;
+    }}
+    body.hyper-turbo .word-pos {{
+      background: #2b0938;
+      border: 1px solid #a855f7;
+      color: #e9d5ff;
+    }}
+    body.hyper-turbo .word-meaning {{
+      color: #facc15;
+      text-shadow: 0 0 8px rgba(220, 38, 38, 0.65);
+    }}
+    body.hyper-turbo .word-ex-en {{
+      color: #fef9c3;
+    }}
+    body.hyper-turbo .word-ex-ja {{
+      color: #e9d5ff;
+    }}
+    body.hyper-turbo .word-notes {{
+      color: #fde68a;
+      background: rgba(45, 10, 58, 0.72);
+      border: 1px dashed #a855f7;
+    }}
+    body.hyper-turbo .modal-title {{
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+    }}
+    body.hyper-turbo .modal-sub {{
+      color: #e9d5ff;
     }}
     body.hyper-turbo .grid-num-btn {{
       background: #1a0628;
       border-color: #7e22ce;
       color: #fef08a;
+    }}
+    body.hyper-turbo .grid-num-btn:hover {{
+      background: #4c0519;
+      border-color: #facc15;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+    }}
+    body.hyper-turbo .grid-num-btn.answered-correct {{
+      background: #142b16;
+      color: #fde047;
+      border-color: #facc15;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+    }}
+    body.hyper-turbo .grid-num-btn.answered-wrong {{
+      background: #450a0a;
+      color: #fca5a5;
+      border-color: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+    }}
+    body.hyper-turbo .grid-num-btn.current {{
+      outline: 2px solid #facc15;
+      border-color: #fef08a;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
     }}
   </style>
 </head>
@@ -1537,9 +1713,9 @@ html_content = f'''<!DOCTYPE html>
 
       <div class="quiz-card result-view" id="resultView">
         <h2>お疲れ様でした！クイズ終了</h2>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">全100問の挑戦が完了しました。</p>
+        <p class="result-sub">全100問の挑戦が完了しました。</p>
         <div class="result-score" id="finalScore">95 / 100</div>
-        <p id="finalAccuracy" style="font-size: 1.15rem; font-weight: 600; color: #334155;">正答率: 95.0%</p>
+        <p id="finalAccuracy" class="result-accuracy">正答率: 95.0%</p>
         <div class="result-actions">
           <button class="btn-next" style="padding: 0.7rem 1.4rem; font-size: 0.95rem;" onclick="retryWrongOnly()" id="btnRetryWrong">間違えた問題のみ復習</button>
           <button class="control-btn" style="padding: 0.7rem 1.4rem; font-size: 0.95rem;" onclick="resetQuiz()">もう一度最初から</button>
@@ -1552,7 +1728,7 @@ html_content = f'''<!DOCTYPE html>
       <div class="wordbook-card">
         <div class="wordbook-top">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
-            <h2 style="font-size: 1.05rem; font-weight: 800; color: #1e3a8a;">単語帳一覧 (No.501 〜 600 全100語)</h2>
+            <h2 class="wordbook-title">単語帳一覧 (No.501 〜 600 全100語)</h2>
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
               <a class="control-btn sheet-link" href="https://docs.google.com/spreadsheets/d/1BaAIXt7jKJIoEdopA-uozzmqyQw_e2ePdSPwFk4MSac/edit?usp=sharing" target="_blank" rel="noopener">単語帳(スプレットシート)</a>
               <a class="control-btn" href="TOEIC_Words_501-600_List.csv" download>CSV保存</a>
@@ -1570,10 +1746,10 @@ html_content = f'''<!DOCTYPE html>
   <div class="modal-overlay" id="jumpModal" onclick="closeJumpModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1.05rem; font-weight: 700;">問題一覧 (No.501 〜 600)</h3>
+        <h3 class="modal-title">問題一覧 (No.501 〜 600)</h3>
         <button class="control-btn" onclick="document.getElementById('jumpModal').style.display='none'">閉じる</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.3rem;">番号をクリックするとその問題に直接ジャンプします。（出題順: 番号順）</p>
+      <p class="modal-sub">番号をクリックするとその問題に直接ジャンプします。（出題順: 番号順）</p>
       <div class="modal-grid" id="jumpGrid"></div>
     </div>
   </div>
@@ -2639,15 +2815,15 @@ html_content = f'''<!DOCTYPE html>
 
         const leftInfo = document.createElement("div");
         const noSpan = document.createElement("span");
-        noSpan.style.cssText = "font-weight: 800; color: #1e3a8a; font-size: 0.85rem; margin-right: 0.45rem;";
+        noSpan.className = "word-no";
         noSpan.textContent = `No.${{w.no}}`;
 
         const wordStrong = document.createElement("strong");
-        wordStrong.style.cssText = "font-size: 1.1rem; color: #0f172a;";
+        wordStrong.className = "word-en";
         wordStrong.textContent = w.word;
 
         const posSpan = document.createElement("span");
-        posSpan.style.cssText = "font-size: 0.78rem; background: #f1f5f9; padding: 0.15rem 0.45rem; border-radius: 4px; margin-left: 0.45rem; color: #475569;";
+        posSpan.className = "word-pos";
         posSpan.textContent = w.pos;
 
         leftInfo.appendChild(noSpan);
@@ -2664,19 +2840,19 @@ html_content = f'''<!DOCTYPE html>
         header.appendChild(speakBtn);
 
         const meaningDiv = document.createElement("div");
-        meaningDiv.style.cssText = "font-size: 0.95rem; font-weight: 700; color: #2563eb; margin-bottom: 0.3rem;";
+        meaningDiv.className = "word-meaning";
         meaningDiv.textContent = w.meaning;
 
         const exEnDiv = document.createElement("div");
-        exEnDiv.style.cssText = "font-size: 0.88rem; font-weight: 600; color: #334155; margin-bottom: 0.15rem;";
+        exEnDiv.className = "word-ex-en";
         exEnDiv.textContent = w.example_en;
 
         const exJaDiv = document.createElement("div");
-        exJaDiv.style.cssText = "font-size: 0.82rem; color: #64748b; margin-bottom: 0.3rem;";
+        exJaDiv.className = "word-ex-ja";
         exJaDiv.textContent = w.example_ja;
 
         const notesDiv = document.createElement("div");
-        notesDiv.style.cssText = "font-size: 0.78rem; background: #f8fafc; padding: 0.3rem 0.55rem; border-radius: 4px; color: #475569;";
+        notesDiv.className = "word-notes";
         notesDiv.textContent = w.notes;
 
         card.appendChild(header);
