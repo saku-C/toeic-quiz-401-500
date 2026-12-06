@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """
 Web公開用 index.html 生成スクリプト
-- 出題順: No.501 〜 No.600 (番号順で固定)
+- ホーム画面から範囲選択可能 (No.401〜500 / No.501〜600 / No.401〜600 全200語)
+- 出題順: 選択範囲の番号順で固定
 - 10択の選択肢: 毎回出題時/リセット時に完全にランダム生成
 - 選択肢記号: 1〜0
 - スクロール不要の1画面完結レイアウト (100dvh) + 大きな押しやすいボタン + 自動文字サイズ調整
@@ -13,24 +14,71 @@ Web公開用 index.html 生成スクリプト
 """
 
 import os
+import csv
 import shutil
 import json
-from quiz_data import words_data
+from words_401_500 import words_data_401_500
+from quiz_data import words_data as words_data_501_600
 
 OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 ANALYTICS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyxBICpBW-BySN4UzQLT-U8QiXZH3o6cM8BA2pkg9WHRJ5td4gy2gEnYLRP-BRxKR7BUA/exec"  # Google Apps Script ウェブアプリURL (/exec)
 analytics_endpoint_json = json.dumps(ANALYTICS_ENDPOINT)
 
-all_words_json = json.dumps(words_data, ensure_ascii=False)
+words_data_all = words_data_401_500 + words_data_501_600
+
+combined_csv_path = os.path.join(OUTPUT_DIR, "TOEIC_Words_401-600_List.csv")
+with open(combined_csv_path, mode="w", encoding="utf-8-sig", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["No.", "英単語", "日本語訳", "品詞", "例文", "例文の日本語訳", "補足・関連語"])
+    for w in words_data_all:
+        writer.writerow([w["no"], w["word"], w["meaning"], w["pos"], w["example_en"], w["example_ja"], w["notes"]])
+print("Saved combined CSV:", combined_csv_path)
+
+word_units = [
+    {
+        "id": "401-500",
+        "shortLabel": "No.401-500",
+        "title": "No.401 〜 500",
+        "subtitle": "前半ユニット（100語）",
+        "count": len(words_data_401_500),
+        "preview": " / ".join(w["word"] for w in words_data_401_500[:4]) + " ...",
+        "csvFile": "TOEIC_Words_401-500_List.csv",
+        "xlsxFile": "TOEIC_Words_401-500_100Quiz.xlsx",
+        "words": words_data_401_500,
+    },
+    {
+        "id": "501-600",
+        "shortLabel": "No.501-600",
+        "title": "No.501 〜 600",
+        "subtitle": "後半ユニット（100語）",
+        "count": len(words_data_501_600),
+        "preview": " / ".join(w["word"] for w in words_data_501_600[:4]) + " ...",
+        "csvFile": "TOEIC_Words_501-600_List.csv",
+        "xlsxFile": "TOEIC_Words_501-600_100Quiz.xlsx",
+        "words": words_data_501_600,
+    },
+    {
+        "id": "401-600",
+        "shortLabel": "No.401-600",
+        "title": "No.401 〜 600（全200語）",
+        "subtitle": "収録範囲まとめチャレンジ",
+        "count": len(words_data_all),
+        "preview": "No.401 cause 〜 No.600 まで全200語",
+        "csvFile": "TOEIC_Words_401-600_List.csv",
+        "xlsxFile": "",
+        "words": words_data_all,
+    },
+]
+word_units_json = json.dumps(word_units, ensure_ascii=False)
 
 html_content = f'''<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>単語帳 100問10択クイズ (No.501-600)</title>
-  <meta name="description" content="単語帳 No.501〜600。出題は番号順。単語帳閲覧機能、ネイティブ音声・解説付き。">
+  <title>単語帳 10択クイズ</title>
+  <meta name="description" content="単語帳 10択クイズ（No.401〜600）。ホームから範囲を選択して学習できます。単語帳一覧、ネイティブ音声・解説付き。">
   <meta name="theme-color" content="#1e3a8a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -747,6 +795,199 @@ html_content = f'''<!DOCTYPE html>
       flex-wrap: wrap;
     }}
 
+    /* ホーム画面（範囲選択） */
+    .home-view {{
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }}
+
+    .home-card {{
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: #ffffff;
+      padding: 1.25rem 1.4rem;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      gap: 1rem;
+    }}
+
+    .home-hero {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+    }}
+
+    .home-title {{
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }}
+
+    .home-sub {{
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }}
+
+    .home-mode-switch {{
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }}
+
+    .home-mode-btn {{
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.45rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }}
+
+    .home-mode-btn.active {{
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }}
+
+    .unit-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+    }}
+
+    .unit-card {{
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.05rem 1.15rem;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+    }}
+
+    .unit-card:hover {{
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
+    }}
+
+    .unit-card.is-active {{
+      border-color: var(--primary);
+      background: #eff6ff;
+    }}
+
+    .unit-card-top {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }}
+
+    .unit-badge {{
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }}
+
+    .unit-record {{
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+    }}
+
+    .unit-title {{
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }}
+
+    .unit-subtitle {{
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-top: 0.15rem;
+    }}
+
+    .unit-preview {{
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 0.35rem;
+    }}
+
+    .unit-actions {{
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }}
+
+    .btn-unit-start {{
+      flex: 1;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 0.6rem;
+      min-height: 44px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }}
+
+    .btn-unit-start:hover {{
+      background: var(--primary-dark);
+    }}
+
+    .btn-unit-list {{
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      min-height: 44px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }}
+
+    .btn-unit-list:hover {{
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }}
+
     /* 単語帳一覧ビュー */
     .wordbook-view {{
       flex: 1;
@@ -949,13 +1190,28 @@ html_content = f'''<!DOCTYPE html>
         font-size: 0.72rem;
       }}
       .controls {{
-        gap: 0.28rem;
+        gap: 0.24rem;
       }}
       select, button.control-btn, a.control-btn {{
-        padding: 0.28rem 0.5rem;
-        min-height: 30px;
-        font-size: 0.74rem;
+        padding: 0.24rem 0.44rem;
+        min-height: 28px;
+        font-size: 0.72rem;
         white-space: nowrap;
+      }}
+      .home-card {{
+        padding: 0.85rem 0.9rem;
+        gap: 0.75rem;
+      }}
+      .home-title {{
+        font-size: 1.05rem;
+      }}
+      .unit-grid {{
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+      }}
+      .unit-card {{
+        padding: 0.85rem 0.95rem;
+        gap: 0.6rem;
       }}
       .quiz-body {{
         padding: 0.5rem 0.6rem 0.55rem 0.6rem;
@@ -1312,6 +1568,7 @@ html_content = f'''<!DOCTYPE html>
     }}
 
     body.hyper-turbo header,
+    body.hyper-turbo .home-card,
     body.hyper-turbo .quiz-card,
     body.hyper-turbo .wordbook-card,
     body.hyper-turbo .modal-content {{
@@ -1625,6 +1882,80 @@ html_content = f'''<!DOCTYPE html>
       border-color: #fef08a;
       box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
     }}
+    body.hyper-turbo .home-hero {{
+      border-bottom-color: #7e22ce;
+    }}
+    body.hyper-turbo .home-title {{
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.9), 0 0 18px rgba(168, 85, 247, 0.65);
+    }}
+    body.hyper-turbo .home-sub {{
+      color: #e9d5ff;
+    }}
+    body.hyper-turbo .home-mode-switch {{
+      background: #12041c;
+      border-color: #9333ea;
+    }}
+    body.hyper-turbo .home-mode-btn {{
+      color: #e9d5ff;
+    }}
+    body.hyper-turbo .home-mode-btn.active {{
+      background: linear-gradient(135deg, #dc2626 0%, #7e22ce 100%);
+      border: 1px solid #facc15;
+      color: #fef9c3;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+    }}
+    body.hyper-turbo .unit-card {{
+      background: linear-gradient(135deg, rgba(26, 6, 38, 0.94) 0%, rgba(16, 4, 24, 0.96) 65%, rgba(44, 7, 18, 0.92) 100%);
+      border: 1.5px solid #9333ea;
+      box-shadow: 0 0 12px rgba(147, 51, 234, 0.35), inset 0 1px 0 rgba(250, 204, 21, 0.15);
+    }}
+    body.hyper-turbo .unit-card:hover,
+    body.hyper-turbo .unit-card.is-active {{
+      border-color: #facc15;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.65), 0 0 26px rgba(220, 38, 38, 0.48);
+    }}
+    body.hyper-turbo .unit-badge {{
+      color: #fde047;
+      background: linear-gradient(90deg, #450a0a, #3b0764);
+      border: 1px solid rgba(250, 204, 21, 0.75);
+    }}
+    body.hyper-turbo .unit-record {{
+      color: #fde68a;
+      background: rgba(45, 10, 58, 0.85);
+      border-color: #a855f7;
+    }}
+    body.hyper-turbo .unit-title {{
+      color: #fef9c3;
+      font-style: italic;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.9), 0 1px 0 #000000;
+    }}
+    body.hyper-turbo .unit-subtitle {{
+      color: #facc15;
+    }}
+    body.hyper-turbo .unit-preview {{
+      color: #e9d5ff;
+    }}
+    body.hyper-turbo .btn-unit-start {{
+      background: linear-gradient(135deg, #dc2626 0%, #9333ea 100%);
+      border: 1.5px solid #facc15;
+      color: #fef9c3;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
+    }}
+    body.hyper-turbo .btn-unit-start:hover {{
+      background: linear-gradient(135deg, #ef4444 0%, #a855f7 100%);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
+    }}
+    body.hyper-turbo .btn-unit-list {{
+      background: linear-gradient(180deg, #2b0938 0%, #14041a 100%);
+      border: 1.5px solid #a855f7;
+      color: #fef08a;
+    }}
+    body.hyper-turbo .btn-unit-list:hover {{
+      background: linear-gradient(180deg, #991b1b 0%, #581c87 100%);
+      border-color: #facc15;
+      color: #ffffff;
+    }}
   </style>
 </head>
 <body>
@@ -1642,19 +1973,37 @@ html_content = f'''<!DOCTYPE html>
 
   <div class="container">
     <header>
-      <div class="title-group">
-        <h1>単語帳<span class="range-sub">No.501-600</span></h1>
+      <div class="title-group" onclick="showHomeTab()" style="cursor: pointer;" title="ホームへ戻る">
+        <h1>単語帳<span class="range-sub" id="headerRangeSub">ホーム</span></h1>
       </div>
       <div class="controls">
-        <button class="control-btn btn-tab-active" id="btnQuizTab" onclick="showQuizTab()">クイズ</button>
+        <button class="control-btn btn-tab-active" id="btnHomeTab" onclick="showHomeTab()">ホーム</button>
+        <button class="control-btn" id="btnQuizTab" onclick="showQuizTab()">クイズ</button>
         <button class="control-btn" id="btnWordbookTab" onclick="showWordbookTab()">単語帳一覧</button>
         <button class="control-btn" onclick="openJumpModal()">進捗一覧</button>
         <a class="control-btn sheet-link" href="https://docs.google.com/spreadsheets/d/1BaAIXt7jKJIoEdopA-uozzmqyQw_e2ePdSPwFk4MSac/edit?usp=sharing" target="_blank" rel="noopener">単語帳(スプレットシート)</a>
       </div>
     </header>
 
+    <!-- ホーム画面（範囲選択） -->
+    <div id="homeArea" class="home-view">
+      <div class="home-card">
+        <div class="home-hero">
+          <div>
+            <h2 class="home-title">出題範囲を選択</h2>
+            <p class="home-sub">学習するユニットを選んでスタートしてください。（収録: 全200語）</p>
+          </div>
+          <div class="home-mode-switch" role="group" aria-label="出題形式">
+            <button type="button" class="home-mode-btn active" id="homeModeEnJa" onclick="setHomeMode('en_ja')">英 → 日</button>
+            <button type="button" class="home-mode-btn" id="homeModeJaEn" onclick="setHomeMode('ja_en')">日 → 英</button>
+          </div>
+        </div>
+        <div class="unit-grid" id="unitGrid"></div>
+      </div>
+    </div>
+
     <!-- クイズ画面エリア -->
-    <div id="quizArea">
+    <div id="quizArea" style="display: none;">
       <div class="quiz-card" id="quizCard">
         <div class="card-sheen" id="cardSheen" aria-hidden="true"></div>
         <div class="progress-bar-bg">
@@ -1713,12 +2062,13 @@ html_content = f'''<!DOCTYPE html>
 
       <div class="quiz-card result-view" id="resultView">
         <h2>お疲れ様でした！クイズ終了</h2>
-        <p class="result-sub">全100問の挑戦が完了しました。</p>
+        <p class="result-sub" id="resultSubText">全100問の挑戦が完了しました。</p>
         <div class="result-score" id="finalScore">95 / 100</div>
         <p id="finalAccuracy" class="result-accuracy">正答率: 95.0%</p>
         <div class="result-actions">
           <button class="btn-next" style="padding: 0.7rem 1.4rem; font-size: 0.95rem;" onclick="retryWrongOnly()" id="btnRetryWrong">間違えた問題のみ復習</button>
           <button class="control-btn" style="padding: 0.7rem 1.4rem; font-size: 0.95rem;" onclick="resetQuiz()">もう一度最初から</button>
+          <button class="control-btn" style="padding: 0.7rem 1.4rem; font-size: 0.95rem;" onclick="showHomeTab()">ホームへ戻る</button>
         </div>
       </div>
     </div>
@@ -1728,11 +2078,11 @@ html_content = f'''<!DOCTYPE html>
       <div class="wordbook-card">
         <div class="wordbook-top">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
-            <h2 class="wordbook-title">単語帳一覧 (No.501 〜 600 全100語)</h2>
+            <h2 class="wordbook-title" id="wordbookTitle">単語帳一覧 (No.501 〜 600 全100語)</h2>
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
               <a class="control-btn sheet-link" href="https://docs.google.com/spreadsheets/d/1BaAIXt7jKJIoEdopA-uozzmqyQw_e2ePdSPwFk4MSac/edit?usp=sharing" target="_blank" rel="noopener">単語帳(スプレットシート)</a>
-              <a class="control-btn" href="TOEIC_Words_501-600_List.csv" download>CSV保存</a>
-              <a class="control-btn" href="TOEIC_Words_501-600_100Quiz.xlsx" download>Excel保存</a>
+              <a class="control-btn" id="btnDownloadCsv" href="TOEIC_Words_501-600_List.csv" download>CSV保存</a>
+              <a class="control-btn" id="btnDownloadXlsx" href="TOEIC_Words_501-600_100Quiz.xlsx" download>Excel保存</a>
             </div>
           </div>
           <input type="text" id="searchInput" class="search-box" placeholder="単語・意味・例文を検索..." oninput="filterWordList()">
@@ -1746,7 +2096,7 @@ html_content = f'''<!DOCTYPE html>
   <div class="modal-overlay" id="jumpModal" onclick="closeJumpModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 class="modal-title">問題一覧 (No.501 〜 600)</h3>
+        <h3 class="modal-title" id="jumpModalTitle">問題一覧 (No.501 〜 600)</h3>
         <button class="control-btn" onclick="document.getElementById('jumpModal').style.display='none'">閉じる</button>
       </div>
       <p class="modal-sub">番号をクリックするとその問題に直接ジャンプします。（出題順: 番号順）</p>
@@ -1755,11 +2105,20 @@ html_content = f'''<!DOCTYPE html>
   </div>
 
   <script>
-    const ALL_WORDS = {all_words_json};
+    const WORD_UNITS = {word_units_json};
     const CHOICE_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
     const ANALYTICS_ENDPOINT = {analytics_endpoint_json};
 
+    let activeUnitId = "501-600";
     let currentMode = "en_ja";
+
+    function getActiveUnit() {{
+      return WORD_UNITS.find(u => u.id === activeUnitId) || WORD_UNITS[1] || WORD_UNITS[0];
+    }}
+
+    function getActiveWords() {{
+      return getActiveUnit().words;
+    }}
     let questionsList = [];
     let currentIndex = 0;
     let correctTotal = 0;
@@ -1868,7 +2227,7 @@ html_content = f'''<!DOCTYPE html>
           deviceType: DEVICE_TYPE,
           browser: BROWSER_NAME,
           screen: `${{window.screen.width}}x${{window.screen.height}}`,
-          mode: currentMode,
+          mode: `${{activeUnitId}}:${{currentMode}}`,
           answered: extra.answered || 0,
           correct: extra.correct || 0,
           referrer: document.referrer || "direct"
@@ -1986,7 +2345,7 @@ html_content = f'''<!DOCTYPE html>
       const isEnJa = (mode === "en_ja");
       const correctAnswer = isEnJa ? targetItem.meaning : targetItem.word;
 
-      const others = ALL_WORDS.filter(w => w.no !== targetItem.no);
+      const others = getActiveWords().filter(w => w.no !== targetItem.no);
       const shuffledOthers = [...others].sort(() => Math.random() - 0.5);
 
       const dummyAnswers = [];
@@ -2010,7 +2369,7 @@ html_content = f'''<!DOCTYPE html>
     }}
 
     function init() {{
-      questionsList = [...ALL_WORDS];
+      questionsList = [...getActiveWords()];
       currentIndex = 0;
       correctTotal = 0;
       wrongTotal = 0;
@@ -2018,8 +2377,8 @@ html_content = f'''<!DOCTYPE html>
       isAnswered = false;
       hyperCombo = 0;
       updateHyperTierClasses(0);
-      updateHyperTierClasses(0);
       answerHistory = {{}};
+      syncUnitChrome();
 
       document.getElementById("correctCount").textContent = "0";
       document.getElementById("wrongCount").textContent = "0";
@@ -2553,9 +2912,19 @@ html_content = f'''<!DOCTYPE html>
       }});
     }}
 
+    function setHomeMode(mode) {{
+      currentMode = (mode === "ja_en") ? "ja_en" : "en_ja";
+      const modeSelect = document.getElementById("modeSelect");
+      if (modeSelect) modeSelect.value = currentMode;
+      const btnEnJa = document.getElementById("homeModeEnJa");
+      const btnJaEn = document.getElementById("homeModeJaEn");
+      if (btnEnJa) btnEnJa.classList.toggle("active", currentMode === "en_ja");
+      if (btnJaEn) btnJaEn.classList.toggle("active", currentMode === "ja_en");
+    }}
+
     function changeMode() {{
       const modeSelect = document.getElementById("modeSelect");
-      currentMode = modeSelect.value;
+      setHomeMode(modeSelect.value);
       modeSelect.blur();
       init();
     }}
@@ -2715,11 +3084,163 @@ html_content = f'''<!DOCTYPE html>
       }}
     }}
 
+    function loadBestScores() {{
+      try {{
+        const raw = localStorage.getItem("wordbook_best_scores");
+        const parsed = raw ? JSON.parse(raw) : {{}};
+        return (parsed && typeof parsed === "object") ? parsed : {{}};
+      }} catch (_) {{
+        return {{}};
+      }}
+    }}
+
+    function saveBestScore(unitId, correct, total) {{
+      if (!total) return;
+      try {{
+        const scores = loadBestScores();
+        const pct = Math.round((correct / total) * 1000) / 10;
+        const prev = scores[unitId];
+        if (!prev || pct > prev.pct || (pct === prev.pct && correct > prev.correct)) {{
+          scores[unitId] = {{ correct, total, pct }};
+          localStorage.setItem("wordbook_best_scores", JSON.stringify(scores));
+        }}
+      }} catch (_) {{}}
+      renderHomeUnits();
+    }}
+
+    function renderHomeUnits() {{
+      const grid = document.getElementById("unitGrid");
+      if (!grid) return;
+      const bestScores = loadBestScores();
+      grid.innerHTML = "";
+
+      WORD_UNITS.forEach((unit) => {{
+        const card = document.createElement("div");
+        card.className = "unit-card" + (unit.id === activeUnitId ? " is-active" : "");
+
+        const top = document.createElement("div");
+        top.className = "unit-card-top";
+
+        const badge = document.createElement("span");
+        badge.className = "unit-badge";
+        badge.textContent = `${{unit.count}}語`;
+
+        const rec = document.createElement("span");
+        rec.className = "unit-record";
+        const best = bestScores[unit.id];
+        rec.textContent = best ? `最高 ${{best.correct}}/${{best.total}} (${{best.pct.toFixed(1)}}%)` : "未挑戦";
+
+        top.appendChild(badge);
+        top.appendChild(rec);
+
+        const body = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "unit-title";
+        title.textContent = unit.title;
+
+        const sub = document.createElement("div");
+        sub.className = "unit-subtitle";
+        sub.textContent = unit.subtitle;
+
+        const preview = document.createElement("div");
+        preview.className = "unit-preview";
+        preview.textContent = unit.preview;
+
+        body.appendChild(title);
+        body.appendChild(sub);
+        body.appendChild(preview);
+
+        const actions = document.createElement("div");
+        actions.className = "unit-actions";
+
+        const startBtn = document.createElement("button");
+        startBtn.type = "button";
+        startBtn.className = "btn-unit-start";
+        startBtn.textContent = "クイズを始める";
+        startBtn.addEventListener("click", () => startUnit(unit.id, "quiz"));
+
+        const listBtn = document.createElement("button");
+        listBtn.type = "button";
+        listBtn.className = "btn-unit-list";
+        listBtn.textContent = "単語帳を見る";
+        listBtn.addEventListener("click", () => startUnit(unit.id, "wordbook"));
+
+        actions.appendChild(startBtn);
+        actions.appendChild(listBtn);
+
+        card.appendChild(top);
+        card.appendChild(body);
+        card.appendChild(actions);
+        grid.appendChild(card);
+      }});
+    }}
+
+    function syncUnitChrome() {{
+      const unit = getActiveUnit();
+      const wbTitle = document.getElementById("wordbookTitle");
+      if (wbTitle) wbTitle.textContent = `単語帳一覧 (${{unit.title}} 全${{unit.count}}語)`;
+
+      const modalTitle = document.getElementById("jumpModalTitle");
+      if (modalTitle) modalTitle.textContent = `問題一覧 (${{unit.title}})`;
+
+      const resSub = document.getElementById("resultSubText");
+      if (resSub) resSub.textContent = `${{unit.title}} 全${{unit.count}}問の挑戦が完了しました。`;
+
+      const csvLink = document.getElementById("btnDownloadCsv");
+      if (csvLink) csvLink.setAttribute("href", unit.csvFile);
+
+      const xlsxLink = document.getElementById("btnDownloadXlsx");
+      if (xlsxLink) {{
+        if (unit.xlsxFile) {{
+          xlsxLink.style.display = "inline-flex";
+          xlsxLink.setAttribute("href", unit.xlsxFile);
+        }} else {{
+          xlsxLink.style.display = "none";
+        }}
+      }}
+    }}
+
+    function selectUnit(unitId, options = {{ reset: true }}) {{
+      const target = WORD_UNITS.find(u => u.id === unitId);
+      if (!target) return;
+      const changed = (activeUnitId !== target.id);
+      activeUnitId = target.id;
+      try {{
+        localStorage.setItem("wordbook_last_unit", activeUnitId);
+      }} catch (_) {{}}
+      if (changed) {{
+        const searchEl = document.getElementById("searchInput");
+        if (searchEl) searchEl.value = "";
+      }}
+      syncUnitChrome();
+      renderHomeUnits();
+      if (options.reset !== false) {{
+        init();
+      }}
+    }}
+
+    function startUnit(unitId, targetView = "quiz") {{
+      selectUnit(unitId, {{ reset: true }});
+      if (targetView === "wordbook") {{
+        showWordbookTab();
+      }} else {{
+        showQuizTab();
+      }}
+    }}
+
     function showResult() {{
       flushSessionProgress("quiz_complete", false);
       document.getElementById("quizCard").style.display = "none";
       const resView = document.getElementById("resultView");
       resView.style.display = "flex";
+
+      const unit = getActiveUnit();
+      const resSub = document.getElementById("resultSubText");
+      if (resSub) resSub.textContent = `${{unit.title}} 全${{questionsList.length}}問の挑戦が完了しました。`;
+
+      if (questionsList.length === getActiveWords().length) {{
+        saveBestScore(unit.id, correctTotal, questionsList.length);
+      }}
 
       document.getElementById("progressBar").style.width = "100%";
       document.getElementById("finalScore").textContent = `${{correctTotal}} / ${{questionsList.length}}`;
@@ -2787,19 +3308,42 @@ html_content = f'''<!DOCTYPE html>
     }}
 
     /* タブ切り替え */
+    function showHomeTab() {{
+      document.getElementById("homeArea").style.display = "flex";
+      document.getElementById("quizArea").style.display = "none";
+      document.getElementById("wordbookArea").style.display = "none";
+      document.getElementById("btnHomeTab").classList.add("btn-tab-active");
+      document.getElementById("btnQuizTab").classList.remove("btn-tab-active");
+      document.getElementById("btnWordbookTab").classList.remove("btn-tab-active");
+      document.getElementById("headerRangeSub").textContent = "ホーム";
+      document.title = "単語帳 10択クイズ";
+      renderHomeUnits();
+    }}
+
     function showQuizTab() {{
+      const unit = getActiveUnit();
+      document.getElementById("homeArea").style.display = "none";
       document.getElementById("quizArea").style.display = "flex";
       document.getElementById("wordbookArea").style.display = "none";
+      document.getElementById("btnHomeTab").classList.remove("btn-tab-active");
       document.getElementById("btnQuizTab").classList.add("btn-tab-active");
       document.getElementById("btnWordbookTab").classList.remove("btn-tab-active");
+      document.getElementById("headerRangeSub").textContent = unit.shortLabel;
+      document.title = `単語帳 10択クイズ (${{unit.shortLabel}})`;
       fitAllTexts();
     }}
 
     function showWordbookTab() {{
+      const unit = getActiveUnit();
+      document.getElementById("homeArea").style.display = "none";
       document.getElementById("quizArea").style.display = "none";
       document.getElementById("wordbookArea").style.display = "flex";
+      document.getElementById("btnHomeTab").classList.remove("btn-tab-active");
       document.getElementById("btnQuizTab").classList.remove("btn-tab-active");
       document.getElementById("btnWordbookTab").classList.add("btn-tab-active");
+      document.getElementById("headerRangeSub").textContent = unit.shortLabel;
+      document.title = `単語帳一覧 (${{unit.shortLabel}})`;
+      syncUnitChrome();
       filterWordList();
     }}
 
@@ -2866,7 +3410,7 @@ html_content = f'''<!DOCTYPE html>
 
     function filterWordList() {{
       const q = document.getElementById("searchInput").value.toLowerCase();
-      const filtered = ALL_WORDS.filter(w =>
+      const filtered = getActiveWords().filter(w =>
         w.word.toLowerCase().includes(q) ||
         w.meaning.toLowerCase().includes(q) ||
         w.no.toString().includes(q) ||
@@ -2919,6 +3463,7 @@ html_content = f'''<!DOCTYPE html>
         return;
       }}
 
+      if (document.getElementById("homeArea").style.display === "flex") return;
       if (document.getElementById("wordbookArea").style.display === "flex") return;
       if (document.getElementById("resultView").style.display === "flex") return;
 
@@ -2954,8 +3499,24 @@ html_content = f'''<!DOCTYPE html>
 
     setupTurboControls();
     loadTurboMode();
+
+    let savedUnit = "501-600";
+    try {{
+      const lsUnit = localStorage.getItem("wordbook_last_unit");
+      if (lsUnit && WORD_UNITS.some(u => u.id === lsUnit)) {{
+        savedUnit = lsUnit;
+      }}
+    }} catch (_) {{}}
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramRange = urlParams.get("range");
+    if (paramRange && WORD_UNITS.some(u => u.id === paramRange)) {{
+      startUnit(paramRange, "quiz");
+    }} else {{
+      selectUnit(savedUnit, {{ reset: true }});
+      showHomeTab();
+    }}
     sendAnalyticsEvent("page_view", {{}}, false);
-    init();
   </script>
 </body>
 </html>
