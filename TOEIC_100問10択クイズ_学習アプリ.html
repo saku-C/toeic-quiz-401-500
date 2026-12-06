@@ -242,6 +242,69 @@
     .badge-wrong { background: var(--danger-light); color: var(--danger); }
     .badge-accuracy { background: var(--primary-light); color: var(--primary); }
 
+    .turbo-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.22rem 0.55rem;
+      min-height: 32px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      margin-left: 0.2rem;
+      position: relative;
+    }
+    .turbo-toggle.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+    .turbo-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .turbo-toggle.active .turbo-label {
+      color: var(--primary-dark);
+    }
+    .turbo-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    .toggle-slider {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      background: #cbd5e1;
+      border-radius: 9999px;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-slider::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+      transition: transform 0.2s ease;
+    }
+    .turbo-toggle input:checked + .toggle-slider {
+      background: var(--primary);
+    }
+    .turbo-toggle input:checked + .toggle-slider::after {
+      transform: translateX(16px);
+    }
+
     .target-wrapper {
       flex-shrink: 0;
       display: flex;
@@ -709,6 +772,30 @@
         font-size: 0.74rem;
         padding: 0.18rem 0.45rem;
       }
+      .header-right {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .turbo-toggle {
+        margin-left: auto;
+        min-height: 28px;
+        padding: 0.16rem 0.48rem;
+        gap: 0.32rem;
+      }
+      .turbo-label {
+        font-size: 0.72rem;
+      }
+      .toggle-slider {
+        width: 32px;
+        height: 18px;
+      }
+      .toggle-slider::after {
+        width: 14px;
+        height: 14px;
+      }
+      .turbo-toggle input:checked + .toggle-slider::after {
+        transform: translateX(14px);
+      }
       .target-wrapper {
         min-height: 38px;
         padding: 0.1rem 0;
@@ -819,6 +906,11 @@
               <span class="stat-badge badge-correct">○ <span id="correctCount">0</span></span>
               <span class="stat-badge badge-wrong">× <span id="wrongCount">0</span></span>
               <span class="stat-badge badge-accuracy"><span id="accuracyText">0.0%</span></span>
+              <label class="turbo-toggle" id="turboToggleWrap" title="オンにすると回答と同時に次の問題へ進みます">
+                <span class="turbo-label">ターボモード</span>
+                <input type="checkbox" id="turboToggle" onchange="toggleTurboMode()">
+                <span class="toggle-slider"></span>
+              </label>
             </div>
           </div>
 
@@ -909,6 +1001,8 @@
     let answerHistory = {};
     let currentChoicesData = null;
     let fitRafId = null;
+    let turboMode = false;
+    let lastFeedbackQuestion = null;
 
     let sessionAnswered = 0;
     let sessionCorrect = 0;
@@ -978,7 +1072,7 @@
     const BROWSER_NAME = detectBrowser();
 
     function sendAnalyticsEvent(eventName, extra = {}, useBeacon = false) {
-      if (!ANALYTICS_ENDPOINT) return;
+      if (!ANALYTICS_ENDPOINT || location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:") return;
       try {
         const payload = JSON.stringify({
           event: eventName,
@@ -1136,48 +1230,62 @@
       renderQuestion();
     }
 
+    function loadTurboMode() {
+      try {
+        turboMode = localStorage.getItem("wordbook_turbo_mode") === "1";
+      } catch (_) {
+        turboMode = false;
+      }
+      const cb = document.getElementById("turboToggle");
+      const wrap = document.getElementById("turboToggleWrap");
+      if (cb) cb.checked = turboMode;
+      if (wrap) wrap.classList.toggle("active", turboMode);
+    }
+
+    function toggleTurboMode() {
+      const cb = document.getElementById("turboToggle");
+      const wrap = document.getElementById("turboToggleWrap");
+      turboMode = Boolean(cb && cb.checked);
+      if (wrap) wrap.classList.toggle("active", turboMode);
+      if (cb) cb.blur();
+      try {
+        localStorage.setItem("wordbook_turbo_mode", turboMode ? "1" : "0");
+      } catch (_) {}
+
+      if (turboMode && isAnswered && lastFeedbackQuestion) {
+        const q = lastFeedbackQuestion;
+        const promptText = currentMode === "en_ja" ? q.word : q.meaning;
+        const answerText = currentMode === "en_ja" ? q.meaning : q.word;
+        const statusEl = document.getElementById("resultStatus");
+        const wasCorrect = answerHistory[q.no] === "correct";
+        statusEl.className = wasCorrect ? "result-status correct" : "result-status wrong";
+        statusEl.textContent = wasCorrect
+          ? `正解 [No.${q.no}] ${promptText} → ${answerText}`
+          : `不正解 [No.${q.no}] ${promptText} → 正解: ${answerText}`;
+        document.getElementById("btnNext").style.display = "none";
+
+        if (currentIndex + 1 < questionsList.length) {
+          currentIndex++;
+          renderQuestion({ keepFeedback: true });
+        } else {
+          showResult();
+        }
+      }
+    }
+
     function changeMode() {
       const modeSelect = document.getElementById("modeSelect");
       currentMode = modeSelect.value;
       modeSelect.blur();
-      document.querySelectorAll(".sheet-link").forEach((link) => {
-      link.addEventListener("click", () => sendAnalyticsEvent("sheet_click", {}, true));
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") {
-        flushSessionProgress("session_summary", true);
-      }
-    });
-
-    window.addEventListener("pagehide", () => {
-      flushSessionProgress("session_summary", true);
-    });
-
-    sendAnalyticsEvent("page_view", {}, false);
-    init();
+      init();
     }
 
     function resetQuiz() {
-      document.querySelectorAll(".sheet-link").forEach((link) => {
-      link.addEventListener("click", () => sendAnalyticsEvent("sheet_click", {}, true));
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") {
-        flushSessionProgress("session_summary", true);
-      }
-    });
-
-    window.addEventListener("pagehide", () => {
-      flushSessionProgress("session_summary", true);
-    });
-
-    sendAnalyticsEvent("page_view", {}, false);
-    init();
+      init();
     }
 
-    function renderQuestion() {
+    function renderQuestion(options = {}) {
+      const keepFeedback = Boolean(options && options.keepFeedback);
       isAnswered = false;
       const q = questionsList[currentIndex];
 
@@ -1217,10 +1325,13 @@
         grid.appendChild(btn);
       });
 
-      const feedbackPanel = document.getElementById("feedbackPanel");
-      feedbackPanel.classList.remove("is-correct", "is-wrong");
-      document.getElementById("feedbackIdle").style.display = "flex";
-      document.getElementById("feedbackAnswered").style.display = "none";
+      if (!keepFeedback) {
+        lastFeedbackQuestion = null;
+        const feedbackPanel = document.getElementById("feedbackPanel");
+        feedbackPanel.classList.remove("is-correct", "is-wrong");
+        document.getElementById("feedbackIdle").style.display = "flex";
+        document.getElementById("feedbackAnswered").style.display = "none";
+      }
 
       fitAllTexts();
     }
@@ -1228,6 +1339,7 @@
     function handleAnswer(selectedKey, clickedBtn, q) {
       if (isAnswered) return;
       isAnswered = true;
+      lastFeedbackQuestion = q;
 
       if (document.activeElement && document.activeElement !== document.body) {
         document.activeElement.blur();
@@ -1236,18 +1348,9 @@
       const isCorrect = (selectedKey === currentChoicesData.correctLetter);
       answerHistory[q.no] = isCorrect ? 'correct' : 'wrong';
 
-      const allBtns = document.querySelectorAll(".choice-btn");
-      allBtns.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (CHOICE_KEYS[idx] === currentChoicesData.correctLetter) {
-          btn.classList.add("correct");
-        } else if (btn !== clickedBtn) {
-          btn.classList.add("dimmed");
-        }
-      });
-
       const feedbackPanel = document.getElementById("feedbackPanel");
       const statusEl = document.getElementById("resultStatus");
+      const nextBtn = document.getElementById("btnNext");
       feedbackPanel.classList.remove("is-correct", "is-wrong");
 
       if (isCorrect) {
@@ -1257,17 +1360,13 @@
         document.getElementById("correctCount").textContent = correctTotal;
         feedbackPanel.classList.add("is-correct");
         statusEl.className = "result-status correct";
-        statusEl.textContent = "正解";
       } else {
         wrongTotal++;
         sessionAnswered++;
         document.getElementById("wrongCount").textContent = wrongTotal;
-        clickedBtn.classList.add("wrong");
         wrongQuestions.push(q);
         feedbackPanel.classList.add("is-wrong");
-        const correctAns = currentMode === "en_ja" ? q.meaning : q.word;
         statusEl.className = "result-status wrong";
-        statusEl.textContent = `不正解 — 正解: [${currentChoicesData.correctLetter}] ${correctAns}`;
       }
 
       const answeredCount = correctTotal + wrongTotal;
@@ -1280,6 +1379,43 @@
 
       document.getElementById("feedbackIdle").style.display = "none";
       document.getElementById("feedbackAnswered").style.display = "flex";
+
+      if (turboMode) {
+        const promptText = currentMode === "en_ja" ? q.word : q.meaning;
+        const answerText = currentMode === "en_ja" ? q.meaning : q.word;
+        statusEl.textContent = isCorrect
+          ? `正解 [No.${q.no}] ${promptText} → ${answerText}`
+          : `不正解 [No.${q.no}] ${promptText} → 正解: ${answerText}`;
+        nextBtn.style.display = "none";
+
+        if (currentIndex + 1 < questionsList.length) {
+          currentIndex++;
+          renderQuestion({ keepFeedback: true });
+        } else {
+          showResult();
+        }
+        return;
+      }
+
+      const allBtns = document.querySelectorAll(".choice-btn");
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (CHOICE_KEYS[idx] === currentChoicesData.correctLetter) {
+          btn.classList.add("correct");
+        } else if (btn !== clickedBtn) {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      if (!isCorrect) {
+        clickedBtn.classList.add("wrong");
+      }
+
+      const correctAns = currentMode === "en_ja" ? q.meaning : q.word;
+      statusEl.textContent = isCorrect
+        ? "正解"
+        : `不正解 — 正解: [${currentChoicesData.correctLetter}] ${correctAns}`;
+      nextBtn.style.display = "inline-flex";
     }
 
     function nextQuestion() {
@@ -1469,8 +1605,8 @@
     }
 
     function speakSentence() {
-      const q = questionsList[currentIndex];
-      speakText(q.example_en);
+      const q = lastFeedbackQuestion || questionsList[currentIndex];
+      if (q) speakText(q.example_en);
     }
 
     window.addEventListener("resize", fitAllTexts);
@@ -1479,6 +1615,7 @@
     }
 
     window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const jumpModal = document.getElementById("jumpModal");
@@ -1522,6 +1659,7 @@
       flushSessionProgress("session_summary", true);
     });
 
+    loadTurboMode();
     sendAnalyticsEvent("page_view", {}, false);
     init();
   </script>
