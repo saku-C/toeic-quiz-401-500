@@ -76,6 +76,8 @@ html_content = f'''<!DOCTYPE html>
     }}
 
     .container {{
+      position: relative;
+      z-index: 2;
       max-width: 1120px;
       max-height: 860px;
       width: 100%;
@@ -279,6 +281,7 @@ html_content = f'''<!DOCTYPE html>
       background: #f8fafc;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
       transition: all 0.15s ease;
       margin-left: 0.2rem;
       position: relative;
@@ -286,6 +289,21 @@ html_content = f'''<!DOCTYPE html>
     .turbo-toggle.active {{
       background: #eff6ff;
       border-color: var(--primary);
+    }}
+    .turbo-toggle.charging {{
+      border-color: #facc15;
+      background: linear-gradient(90deg, #450a0a, #581c87);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.9), 0 0 22px rgba(220, 38, 38, 0.85);
+      animation: hyperCharge 0.18s linear infinite;
+    }}
+    .turbo-toggle.charging .turbo-label {{
+      color: #fef08a;
+    }}
+    .turbo-toggle.hyper {{
+      background: linear-gradient(135deg, #dc2626 0%, #7e22ce 55%, #0f0314 100%);
+      border: 1.5px solid #facc15;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.9), 0 0 24px rgba(168, 85, 247, 0.8);
+      animation: hyperPulse 1.1s ease-in-out infinite;
     }}
     .turbo-label {{
       font-size: 0.8rem;
@@ -295,6 +313,13 @@ html_content = f'''<!DOCTYPE html>
     }}
     .turbo-toggle.active .turbo-label {{
       color: var(--primary-dark);
+    }}
+    .turbo-toggle.hyper .turbo-label {{
+      color: #fef08a;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.9), 0 1px 0 #000000;
     }}
     .turbo-toggle input {{
       position: absolute;
@@ -329,6 +354,14 @@ html_content = f'''<!DOCTYPE html>
     }}
     .turbo-toggle input:checked + .toggle-slider::after {{
       transform: translateX(16px);
+    }}
+    .turbo-toggle.hyper input:checked + .toggle-slider {{
+      background: linear-gradient(90deg, #ef4444, #facc15);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+    }}
+    .turbo-toggle.hyper input:checked + .toggle-slider::after {{
+      background: #140318;
+      border: 1px solid #fef08a;
     }}
 
     .target-wrapper {{
@@ -822,6 +855,10 @@ html_content = f'''<!DOCTYPE html>
       .turbo-toggle input:checked + .toggle-slider::after {{
         transform: translateX(14px);
       }}
+      .turbo-toggle.hyper .turbo-label {{
+        font-size: 0.68rem;
+        letter-spacing: 0.02em;
+      }}
       .target-wrapper {{
         min-height: 38px;
         padding: 0.1rem 0;
@@ -895,9 +932,376 @@ html_content = f'''<!DOCTYPE html>
         min-height: 115px;
       }}
     }}
+
+    /* === HYPER TURBO やりすぎ炎・稲妻・黒赤黄紫テーマ === */
+    #hyperFxLayer {{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+      display: none;
+    }}
+
+    body.hyper-turbo #hyperFxLayer {{
+      display: block;
+    }}
+
+    .hyper-grid {{
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(168, 85, 247, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(220, 38, 38, 0.16) 1px, transparent 1px);
+      background-size: 36px 36px;
+      opacity: 0.75;
+    }}
+
+    .hyper-flash {{
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }}
+    .hyper-flash.flash-ok {{
+      background: radial-gradient(circle at center, rgba(250, 204, 21, 0.48) 0%, rgba(168, 85, 247, 0.24) 50%, transparent 80%);
+      animation: hyperFlashOk 0.26s ease-out;
+    }}
+    .hyper-flash.flash-ng {{
+      background: radial-gradient(circle at center, rgba(239, 68, 68, 0.56) 0%, rgba(127, 29, 29, 0.32) 55%, transparent 82%);
+      animation: hyperFlashNg 0.28s ease-out;
+    }}
+
+    .hyper-bolt {{
+      position: absolute;
+      top: -10px;
+      width: 150px;
+      height: 82vh;
+      opacity: 0;
+      filter: drop-shadow(0 0 10px #facc15) drop-shadow(0 0 22px #a855f7);
+    }}
+    .hyper-bolt-left {{
+      left: 0;
+      animation: hyperLightning 3.2s infinite;
+    }}
+    .hyper-bolt-right {{
+      right: 0;
+      transform: scaleX(-1);
+      animation: hyperLightning 2.6s 1.1s infinite;
+    }}
+
+    .hyper-flames {{
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -8px;
+      height: 155px;
+      pointer-events: none;
+    }}
+    .flame-svg {{
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 116%;
+      height: 100%;
+    }}
+    .flame-back {{
+      opacity: 0.78;
+      filter: drop-shadow(0 0 18px #9333ea);
+      animation: hyperFlameWave 2.8s ease-in-out infinite alternate;
+    }}
+    .flame-mid {{
+      height: 86%;
+      opacity: 0.85;
+      filter: drop-shadow(0 0 16px #dc2626);
+      animation: hyperFlameWave 2.1s -0.7s ease-in-out infinite alternate-reverse;
+    }}
+    .flame-front {{
+      height: 68%;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 14px #facc15);
+      animation: hyperFlameWave 1.5s -0.3s ease-in-out infinite alternate;
+    }}
+
+    @keyframes hyperFlameWave {{
+      0% {{ transform: translateX(-2%) scaleY(0.94); }}
+      50% {{ transform: translateX(1.5%) scaleY(1.08); }}
+      100% {{ transform: translateX(-1%) scaleY(1.0); }}
+    }}
+
+    @keyframes hyperLightning {{
+      0%, 78%, 85%, 92%, 100% {{ opacity: 0; }}
+      80% {{ opacity: 0.95; }}
+      82% {{ opacity: 0.25; }}
+      84% {{ opacity: 1; }}
+      88% {{ opacity: 0.45; }}
+      90% {{ opacity: 0.85; }}
+    }}
+
+    @keyframes hyperPulse {{
+      0%, 100% {{
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.85), 0 0 20px rgba(168, 85, 247, 0.7);
+      }}
+      50% {{
+        box-shadow: 0 0 18px rgba(250, 204, 21, 0.95), 0 0 30px rgba(220, 38, 38, 0.95);
+      }}
+    }}
+
+    @keyframes hyperCharge {{
+      0%, 100% {{ transform: translateX(0); }}
+      25% {{ transform: translateX(-1.5px); }}
+      75% {{ transform: translateX(1.5px); }}
+    }}
+
+    @keyframes hyperShake {{
+      0%, 100% {{ transform: translateX(0); }}
+      20% {{ transform: translateX(-4px) rotate(-0.3deg); }}
+      40% {{ transform: translateX(4px) rotate(0.3deg); }}
+      60% {{ transform: translateX(-3px); }}
+      80% {{ transform: translateX(3px); }}
+    }}
+
+    @keyframes hyperFlashOk {{
+      0% {{ opacity: 0.95; }}
+      100% {{ opacity: 0; }}
+    }}
+
+    @keyframes hyperFlashNg {{
+      0% {{ opacity: 1; }}
+      100% {{ opacity: 0; }}
+    }}
+
+    @keyframes hyperBgGlow {{
+      0%, 100% {{ background-color: #07020c; }}
+      50% {{ background-color: #160416; }}
+    }}
+
+    body.hyper-turbo {{
+      background:
+        radial-gradient(circle at 50% 105%, rgba(220, 38, 38, 0.48) 0%, rgba(126, 34, 206, 0.35) 38%, rgba(7, 2, 12, 0.98) 78%),
+        #07020c;
+      color: #fef9c3;
+      animation: hyperBgGlow 2.4s ease-in-out infinite;
+    }}
+
+    body.hyper-turbo header,
+    body.hyper-turbo .quiz-card,
+    body.hyper-turbo .wordbook-card,
+    body.hyper-turbo .modal-content {{
+      background: rgba(10, 3, 18, 0.92);
+      border: 2px solid #facc15;
+      box-shadow:
+        0 0 16px rgba(220, 38, 38, 0.8),
+        0 0 32px rgba(147, 51, 234, 0.65),
+        inset 0 0 18px rgba(220, 38, 38, 0.28);
+      color: #fef9c3;
+    }}
+
+    body.hyper-turbo .quiz-card.hyper-shake {{
+      animation: hyperShake 0.22s ease-in-out;
+    }}
+
+    body.hyper-turbo .title-group h1 {{
+      background: linear-gradient(90deg, #fef08a 0%, #facc15 40%, #ef4444 75%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85));
+    }}
+
+    body.hyper-turbo .range-sub {{
+      color: #e9d5ff;
+      -webkit-text-fill-color: #e9d5ff;
+    }}
+
+    body.hyper-turbo select,
+    body.hyper-turbo button.control-btn,
+    body.hyper-turbo a.control-btn {{
+      background: linear-gradient(180deg, #2b0938 0%, #14041a 100%);
+      border: 1.5px solid #a855f7;
+      color: #fef08a;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.45);
+    }}
+
+    body.hyper-turbo button.control-btn:hover,
+    body.hyper-turbo a.control-btn:hover {{
+      background: linear-gradient(180deg, #991b1b 0%, #581c87 100%);
+      border-color: #facc15;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+    }}
+
+    body.hyper-turbo .btn-tab-active {{
+      background: linear-gradient(135deg, #dc2626 0%, #7e22ce 100%) !important;
+      border-color: #facc15 !important;
+      color: #fef9c3 !important;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+    }}
+
+    body.hyper-turbo .progress-bar-bg {{
+      height: 6px;
+      background: repeating-linear-gradient(-45deg, #27091f 0 6px, #120312 6px 12px);
+    }}
+
+    body.hyper-turbo .progress-bar-fill {{
+      background: linear-gradient(90deg, #dc2626, #facc15, #a855f7, #ef4444);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.9);
+    }}
+
+    body.hyper-turbo .q-number {{
+      background: linear-gradient(90deg, #450a0a, #3b0764);
+      border: 1px solid #facc15;
+      color: #fde047;
+    }}
+
+    body.hyper-turbo .pos-tag {{
+      background: #24082e;
+      border: 1px solid #a855f7;
+      color: #e9d5ff;
+    }}
+
+    body.hyper-turbo .badge-correct {{
+      background: #142b16;
+      border: 1px solid #facc15;
+      color: #fde047;
+    }}
+    body.hyper-turbo .badge-wrong {{
+      background: #3d0814;
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }}
+    body.hyper-turbo .badge-accuracy {{
+      background: #2e1065;
+      border: 1px solid #c084fc;
+      color: #fef08a;
+    }}
+
+    body.hyper-turbo .target-word {{
+      font-style: italic;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 42%, #ef4444 82%, #c026d3 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.95)) drop-shadow(0 2px 0 #000000);
+    }}
+
+    body.hyper-turbo .btn-audio,
+    body.hyper-turbo .btn-audio-sm {{
+      background: linear-gradient(180deg, #7f1d1d 0%, #3b0764 100%);
+      border: 1.5px solid #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+    }}
+
+    body.hyper-turbo .choice-btn {{
+      background: linear-gradient(180deg, #2a0c3b 0%, #14041c 52%, #240510 100%);
+      border: 2px solid #a855f7;
+      color: #fef08a;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 10px rgba(168, 85, 247, 0.45);
+    }}
+
+    body.hyper-turbo .choice-btn:hover:not(:disabled) {{
+      background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 45%, #4c0519 100%);
+      border-color: #facc15;
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(254, 240, 138, 0.5),
+        0 0 18px rgba(250, 204, 21, 0.75),
+        0 0 28px rgba(220, 38, 38, 0.85);
+    }}
+
+    body.hyper-turbo .choice-key {{
+      background: linear-gradient(180deg, #fde047 0%, #dc2626 100%);
+      color: #0a020d;
+      border: 1px solid #fef08a;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.6);
+    }}
+
+    body.hyper-turbo .feedback-panel {{
+      background: rgba(10, 3, 18, 0.94);
+      border: 2px solid #9333ea;
+      box-shadow: inset 0 0 16px rgba(147, 51, 234, 0.35);
+    }}
+    body.hyper-turbo .feedback-panel.is-correct {{
+      background: linear-gradient(180deg, rgba(46, 36, 4, 0.94), rgba(14, 5, 22, 0.96));
+      border-color: #facc15;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.55), inset 0 0 14px rgba(250, 204, 21, 0.2);
+    }}
+    body.hyper-turbo .feedback-panel.is-wrong {{
+      background: linear-gradient(180deg, rgba(69, 10, 10, 0.95), rgba(16, 4, 20, 0.96));
+      border-color: #ef4444;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.65), inset 0 0 14px rgba(239, 68, 68, 0.25);
+    }}
+    body.hyper-turbo .feedback-idle {{
+      color: #facc15;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(220, 38, 38, 0.8);
+    }}
+    body.hyper-turbo .result-status.correct {{
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+    }}
+    body.hyper-turbo .result-status.wrong {{
+      color: #ff4d6d;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+    }}
+    body.hyper-turbo .example-en {{
+      color: #fef9c3;
+    }}
+    body.hyper-turbo .example-ja {{
+      color: #e9d5ff;
+    }}
+    body.hyper-turbo .notes-text {{
+      color: #fde68a;
+      background: rgba(38, 12, 54, 0.7);
+      border-color: #a855f7;
+    }}
+    body.hyper-turbo .btn-next {{
+      background: linear-gradient(135deg, #dc2626 0%, #a855f7 100%);
+      border: 1.5px solid #facc15;
+      color: #fef9c3;
+    }}
+    body.hyper-turbo .result-score {{
+      color: #facc15;
+      text-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
+    }}
+    body.hyper-turbo .word-card {{
+      background: #140520;
+      border-color: #7e22ce;
+      color: #fef9c3;
+    }}
+    body.hyper-turbo .search-box {{
+      background: #0d0217;
+      border-color: #a855f7;
+      color: #fef9c3;
+    }}
+    body.hyper-turbo .grid-num-btn {{
+      background: #1a0628;
+      border-color: #7e22ce;
+      color: #fef08a;
+    }}
   </style>
 </head>
 <body>
+  <div id="hyperFxLayer" aria-hidden="true">
+    <div class="hyper-grid"></div>
+    <div class="hyper-flash" id="hyperFlash"></div>
+    <svg class="hyper-bolt hyper-bolt-left" viewBox="0 0 140 500" preserveAspectRatio="none">
+      <polygon points="48,0 104,0 64,155 112,155 32,330 68,330 8,500 32,300 4,300 44,175 14,175" fill="#fef08a" stroke="#ef4444" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <svg class="hyper-bolt hyper-bolt-right" viewBox="0 0 140 500" preserveAspectRatio="none">
+      <polygon points="48,0 104,0 64,155 112,155 32,330 68,330 8,500 32,300 4,300 44,175 14,175" fill="#fef08a" stroke="#a855f7" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <div class="hyper-flames">
+      <svg class="flame-svg flame-back" viewBox="0 0 1200 160" preserveAspectRatio="none">
+        <path d="M0,160 L0,92 Q38,20 75,88 Q115,12 160,82 Q205,18 250,90 Q295,8 340,86 Q390,15 435,88 Q480,10 525,84 Q575,20 620,90 Q665,12 710,82 Q760,18 805,88 Q850,10 895,84 Q945,20 990,90 Q1035,12 1085,84 Q1140,16 1200,88 L1200,160 Z" fill="#7e22ce"/>
+      </svg>
+      <svg class="flame-svg flame-mid" viewBox="0 0 1200 160" preserveAspectRatio="none">
+        <path d="M0,160 L0,102 Q45,24 90,96 Q135,18 185,92 Q235,28 280,98 Q325,14 375,94 Q425,22 470,96 Q520,16 565,92 Q615,26 665,98 Q715,14 765,94 Q815,24 865,98 Q915,18 965,92 Q1015,24 1065,98 Q1130,22 1200,96 L1200,160 Z" fill="#dc2626"/>
+      </svg>
+      <svg class="flame-svg flame-front" viewBox="0 0 1200 160" preserveAspectRatio="none">
+        <path d="M0,160 L0,114 Q52,42 105,110 Q155,34 210,108 Q265,44 318,112 Q370,32 425,108 Q478,40 532,112 Q588,36 640,108 Q695,44 748,112 Q802,32 855,108 Q910,42 965,112 Q1020,34 1075,110 Q1138,40 1200,112 L1200,160 Z" fill="#facc15"/>
+      </svg>
+    </div>
+  </div>
 
   <div class="container">
     <header>
@@ -932,9 +1336,9 @@ html_content = f'''<!DOCTYPE html>
               <span class="stat-badge badge-correct">○ <span id="correctCount">0</span></span>
               <span class="stat-badge badge-wrong">× <span id="wrongCount">0</span></span>
               <span class="stat-badge badge-accuracy"><span id="accuracyText">0.0%</span></span>
-              <label class="turbo-toggle" id="turboToggleWrap" title="オンにすると回答と同時に次の問題へ進みます">
-                <span class="turbo-label">ターボモード</span>
-                <input type="checkbox" id="turboToggle" onchange="toggleTurboMode()">
+              <label class="turbo-toggle" id="turboToggleWrap" title="クリックでturbo切替 / 長押しで超演出モード">
+                <span class="turbo-label" id="turboLabel">turbo</span>
+                <input type="checkbox" id="turboToggle">
                 <span class="toggle-slider"></span>
               </label>
             </div>
@@ -1027,7 +1431,11 @@ html_content = f'''<!DOCTYPE html>
     let answerHistory = {{}};
     let currentChoicesData = null;
     let fitRafId = null;
-    let turboMode = false;
+    let turboLevel = 0;
+    let hyperCombo = 0;
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    const LONG_PRESS_MS = 650;
     let lastFeedbackQuestion = null;
 
     let sessionAnswered = 0;
@@ -1244,6 +1652,8 @@ html_content = f'''<!DOCTYPE html>
       wrongTotal = 0;
       wrongQuestions = [];
       isAnswered = false;
+      hyperCombo = 0;
+      hyperCombo = 0;
       answerHistory = {{}};
 
       document.getElementById("correctCount").textContent = "0";
@@ -1256,29 +1666,51 @@ html_content = f'''<!DOCTYPE html>
       renderQuestion();
     }}
 
-    function loadTurboMode() {{
-      try {{
-        turboMode = localStorage.getItem("wordbook_turbo_mode") === "1";
-      }} catch (_) {{
-        turboMode = false;
+    function triggerHyperFx(isCorrect) {{
+      if (turboLevel !== 2) return;
+      const flashEl = document.getElementById("hyperFlash");
+      if (flashEl) {{
+        flashEl.classList.remove("flash-ok", "flash-ng");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(isCorrect ? "flash-ok" : "flash-ng");
       }}
-      const cb = document.getElementById("turboToggle");
-      const wrap = document.getElementById("turboToggleWrap");
-      if (cb) cb.checked = turboMode;
-      if (wrap) wrap.classList.toggle("active", turboMode);
+      if (!isCorrect) {{
+        const card = document.getElementById("quizCard");
+        if (card) {{
+          card.classList.remove("hyper-shake");
+          void card.offsetWidth;
+          card.classList.add("hyper-shake");
+          setTimeout(() => card.classList.remove("hyper-shake"), 240);
+        }}
+      }}
     }}
 
-    function toggleTurboMode() {{
+    function applyTurboState(level, persist = true) {{
+      const nextLevel = (level === 2) ? 2 : (level === 1 ? 1 : 0);
+      turboLevel = nextLevel;
+
       const cb = document.getElementById("turboToggle");
       const wrap = document.getElementById("turboToggleWrap");
-      turboMode = Boolean(cb && cb.checked);
-      if (wrap) wrap.classList.toggle("active", turboMode);
-      if (cb) cb.blur();
-      try {{
-        localStorage.setItem("wordbook_turbo_mode", turboMode ? "1" : "0");
-      }} catch (_) {{}}
+      const label = document.getElementById("turboLabel");
 
-      if (turboMode && isAnswered && lastFeedbackQuestion) {{
+      if (cb) cb.checked = (nextLevel >= 1);
+      if (wrap) {{
+        wrap.classList.toggle("active", nextLevel >= 1);
+        wrap.classList.toggle("hyper", nextLevel === 2);
+        wrap.classList.remove("charging");
+      }}
+      if (label) {{
+        label.textContent = (nextLevel === 2) ? "HYPER TURBO" : "turbo";
+      }}
+      document.body.classList.toggle("hyper-turbo", nextLevel === 2);
+
+      if (persist) {{
+        try {{
+          localStorage.setItem("wordbook_turbo_mode", String(nextLevel));
+        }} catch (_) {{}}
+      }}
+
+      if (nextLevel >= 1 && isAnswered && lastFeedbackQuestion) {{
         const q = lastFeedbackQuestion;
         const promptText = currentMode === "en_ja" ? q.word : q.meaning;
         const answerText = currentMode === "en_ja" ? q.meaning : q.word;
@@ -1296,7 +1728,83 @@ html_content = f'''<!DOCTYPE html>
         }} else {{
           showResult();
         }}
+      }} else {{
+        fitAllTexts();
       }}
+    }}
+
+    function loadTurboMode() {{
+      let saved = 0;
+      try {{
+        const raw = localStorage.getItem("wordbook_turbo_mode");
+        if (raw === "2") saved = 2;
+        else if (raw === "1") saved = 1;
+      }} catch (_) {{
+        saved = 0;
+      }}
+      applyTurboState(saved, false);
+    }}
+
+    function setupTurboControls() {{
+      const wrap = document.getElementById("turboToggleWrap");
+      const cb = document.getElementById("turboToggle");
+      if (!wrap || !cb) return;
+
+      const cancelLongPress = () => {{
+        if (longPressTimer !== null) {{
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }}
+        wrap.classList.remove("charging");
+      }};
+
+      wrap.addEventListener("pointerdown", (e) => {{
+        if (e.button === 2) return;
+        cancelLongPress();
+        longPressTriggered = false;
+        wrap.classList.add("charging");
+        longPressTimer = setTimeout(() => {{
+          longPressTimer = null;
+          longPressTriggered = true;
+          wrap.classList.remove("charging");
+          applyTurboState(turboLevel === 2 ? 1 : 2, true);
+        }}, LONG_PRESS_MS);
+      }});
+
+      wrap.addEventListener("pointerup", () => {{
+        cancelLongPress();
+      }});
+
+      wrap.addEventListener("pointerleave", () => {{
+        cancelLongPress();
+        longPressTriggered = false;
+      }});
+
+      wrap.addEventListener("pointercancel", () => {{
+        cancelLongPress();
+        longPressTriggered = false;
+      }});
+
+      wrap.addEventListener("contextmenu", (e) => {{
+        e.preventDefault();
+      }});
+
+      wrap.addEventListener("click", (e) => {{
+        e.preventDefault();
+        if (cb) cb.blur();
+        if (longPressTriggered) {{
+          longPressTriggered = false;
+          return;
+        }}
+        applyTurboState(turboLevel === 0 ? 1 : 0, true);
+      }});
+
+      cb.addEventListener("keydown", (e) => {{
+        if (e.key === "Enter" || e.key === " ") {{
+          e.preventDefault();
+          applyTurboState(turboLevel === 0 ? 1 : 0, true);
+        }}
+      }});
     }}
 
     function changeMode() {{
@@ -1406,11 +1914,18 @@ html_content = f'''<!DOCTYPE html>
       document.getElementById("feedbackIdle").style.display = "none";
       document.getElementById("feedbackAnswered").style.display = "flex";
 
-      if (turboMode) {{
+      if (turboLevel >= 1) {{
+        if (turboLevel === 2) {{
+          hyperCombo = isCorrect ? (hyperCombo + 1) : 0;
+          triggerHyperFx(isCorrect);
+        }} else {{
+          hyperCombo = 0;
+        }}
         const promptText = currentMode === "en_ja" ? q.word : q.meaning;
         const answerText = currentMode === "en_ja" ? q.meaning : q.word;
+        const comboSuffix = (turboLevel === 2 && isCorrect && hyperCombo >= 2) ? `  [${{hyperCombo}} COMBO]` : "";
         statusEl.textContent = isCorrect
-          ? `正解 [No.${{q.no}}] ${{promptText}} → ${{answerText}}`
+          ? `正解 [No.${{q.no}}] ${{promptText}} → ${{answerText}}${{comboSuffix}}`
           : `不正解 [No.${{q.no}}] ${{promptText}} → 正解: ${{answerText}}`;
         nextBtn.style.display = "none";
 
@@ -1481,6 +1996,7 @@ html_content = f'''<!DOCTYPE html>
       wrongTotal = 0;
       wrongQuestions = [];
       isAnswered = false;
+      hyperCombo = 0;
 
       document.getElementById("correctCount").textContent = "0";
       document.getElementById("wrongCount").textContent = "0";
@@ -1685,6 +2201,7 @@ html_content = f'''<!DOCTYPE html>
       flushSessionProgress("session_summary", true);
     }});
 
+    setupTurboControls();
     loadTurboMode();
     sendAnalyticsEvent("page_view", {{}}, false);
     init();
