@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Web公開用 index.html 生成スクリプト
-- ホーム画面から範囲選択可能 (No.401〜500 / No.501〜600 / No.401〜600 全200語)
+- ホーム画面から範囲選択可能 (No.401〜500 / No.501〜600 / No.601〜700 Coming Soon)
 - 出題順: 選択範囲の番号順で固定
 - 10択の選択肢: 毎回出題時/リセット時に完全にランダム生成
 - 選択肢記号: 1〜0
@@ -14,7 +14,6 @@ Web公開用 index.html 生成スクリプト
 """
 
 import os
-import csv
 import shutil
 import json
 from words_401_500 import words_data_401_500
@@ -25,49 +24,42 @@ OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
 ANALYTICS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyxBICpBW-BySN4UzQLT-U8QiXZH3o6cM8BA2pkg9WHRJ5td4gy2gEnYLRP-BRxKR7BUA/exec"  # Google Apps Script ウェブアプリURL (/exec)
 analytics_endpoint_json = json.dumps(ANALYTICS_ENDPOINT)
 
-words_data_all = words_data_401_500 + words_data_501_600
-
-combined_csv_path = os.path.join(OUTPUT_DIR, "TOEIC_Words_401-600_List.csv")
-with open(combined_csv_path, mode="w", encoding="utf-8-sig", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["No.", "英単語", "日本語訳", "品詞", "例文", "例文の日本語訳", "補足・関連語"])
-    for w in words_data_all:
-        writer.writerow([w["no"], w["word"], w["meaning"], w["pos"], w["example_en"], w["example_ja"], w["notes"]])
-print("Saved combined CSV:", combined_csv_path)
-
 word_units = [
     {
         "id": "401-500",
         "shortLabel": "No.401-500",
         "title": "No.401 〜 500",
-        "subtitle": "前半ユニット（100語）",
+        "subtitle": "100語",
         "count": len(words_data_401_500),
         "preview": " / ".join(w["word"] for w in words_data_401_500[:4]) + " ...",
         "csvFile": "TOEIC_Words_401-500_List.csv",
         "xlsxFile": "TOEIC_Words_401-500_100Quiz.xlsx",
+        "comingSoon": False,
         "words": words_data_401_500,
     },
     {
         "id": "501-600",
         "shortLabel": "No.501-600",
         "title": "No.501 〜 600",
-        "subtitle": "後半ユニット（100語）",
+        "subtitle": "100語",
         "count": len(words_data_501_600),
         "preview": " / ".join(w["word"] for w in words_data_501_600[:4]) + " ...",
         "csvFile": "TOEIC_Words_501-600_List.csv",
         "xlsxFile": "TOEIC_Words_501-600_100Quiz.xlsx",
+        "comingSoon": False,
         "words": words_data_501_600,
     },
     {
-        "id": "401-600",
-        "shortLabel": "No.401-600",
-        "title": "No.401 〜 600（全200語）",
-        "subtitle": "収録範囲まとめチャレンジ",
-        "count": len(words_data_all),
-        "preview": "No.401 cause 〜 No.600 まで全200語",
-        "csvFile": "TOEIC_Words_401-600_List.csv",
+        "id": "601-700",
+        "shortLabel": "No.601-700",
+        "title": "No.601 〜 700",
+        "subtitle": "Coming Soon",
+        "count": 100,
+        "preview": "ただいま準備中です",
+        "csvFile": "",
         "xlsxFile": "",
-        "words": words_data_all,
+        "comingSoon": True,
+        "words": [],
     },
 ]
 word_units_json = json.dumps(word_units, ensure_ascii=False)
@@ -78,7 +70,7 @@ html_content = f'''<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>単語帳 10択クイズ</title>
-  <meta name="description" content="単語帳 10択クイズ（No.401〜600）。ホームから範囲を選択して学習できます。単語帳一覧、ネイティブ音声・解説付き。">
+  <meta name="description" content="単語帳 10択クイズ（No.401〜500 / 501〜600）。ホームから範囲を選択して学習できます。単語帳一覧、ネイティブ音声・解説付き。">
   <meta name="theme-color" content="#1e3a8a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -986,6 +978,45 @@ html_content = f'''<!DOCTYPE html>
     .btn-unit-list:hover {{
       background: #f1f5f9;
       border-color: #94a3b8;
+    }}
+
+    .unit-card.is-coming-soon {{
+      background: #f8fafc;
+      border-style: dashed;
+      border-color: #cbd5e1;
+      opacity: 0.82;
+    }}
+
+    .unit-card.is-coming-soon:hover {{
+      border-color: #cbd5e1;
+      box-shadow: none;
+      transform: none;
+    }}
+
+    .unit-badge.coming-soon {{
+      color: #475569;
+      background: #e2e8f0;
+    }}
+
+    .unit-card.is-coming-soon .unit-title {{
+      color: #475569;
+    }}
+
+    .unit-card.is-coming-soon .unit-subtitle {{
+      color: #64748b;
+    }}
+
+    .btn-unit-disabled {{
+      flex: 1;
+      background: #e2e8f0;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.6rem;
+      min-height: 44px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: not-allowed;
     }}
 
     /* 単語帳一覧ビュー */
@@ -1956,6 +1987,33 @@ html_content = f'''<!DOCTYPE html>
       border-color: #facc15;
       color: #ffffff;
     }}
+    body.hyper-turbo .unit-card.is-coming-soon {{
+      background: rgba(16, 4, 24, 0.72);
+      border: 1.5px dashed #7e22ce;
+      box-shadow: none;
+      opacity: 0.85;
+    }}
+    body.hyper-turbo .unit-card.is-coming-soon:hover {{
+      border-color: #7e22ce;
+      box-shadow: none;
+    }}
+    body.hyper-turbo .unit-badge.coming-soon {{
+      color: #e9d5ff;
+      background: rgba(45, 10, 58, 0.9);
+      border: 1px solid #a855f7;
+    }}
+    body.hyper-turbo .unit-card.is-coming-soon .unit-title {{
+      color: #e9d5ff;
+      text-shadow: none;
+    }}
+    body.hyper-turbo .unit-card.is-coming-soon .unit-subtitle {{
+      color: #c084fc;
+    }}
+    body.hyper-turbo .btn-unit-disabled {{
+      background: rgba(30, 10, 44, 0.85);
+      color: #c084fc;
+      border: 1px dashed #7e22ce;
+    }}
   </style>
 </head>
 <body>
@@ -1991,7 +2049,7 @@ html_content = f'''<!DOCTYPE html>
         <div class="home-hero">
           <div>
             <h2 class="home-title">出題範囲を選択</h2>
-            <p class="home-sub">学習するユニットを選んでスタートしてください。（収録: 全200語）</p>
+            <p class="home-sub">学習する範囲を選んでスタートしてください。</p>
           </div>
           <div class="home-mode-switch" role="group" aria-label="出題形式">
             <button type="button" class="home-mode-btn active" id="homeModeEnJa" onclick="setHomeMode('en_ja')">英 → 日</button>
@@ -2113,7 +2171,7 @@ html_content = f'''<!DOCTYPE html>
     let currentMode = "en_ja";
 
     function getActiveUnit() {{
-      return WORD_UNITS.find(u => u.id === activeUnitId) || WORD_UNITS[1] || WORD_UNITS[0];
+      return WORD_UNITS.find(u => u.id === activeUnitId && !u.comingSoon) || WORD_UNITS.find(u => !u.comingSoon);
     }}
 
     function getActiveWords() {{
@@ -3116,22 +3174,23 @@ html_content = f'''<!DOCTYPE html>
 
       WORD_UNITS.forEach((unit) => {{
         const card = document.createElement("div");
-        card.className = "unit-card" + (unit.id === activeUnitId ? " is-active" : "");
+        card.className = "unit-card" + (unit.comingSoon ? " is-coming-soon" : (unit.id === activeUnitId ? " is-active" : ""));
 
         const top = document.createElement("div");
         top.className = "unit-card-top";
 
         const badge = document.createElement("span");
-        badge.className = "unit-badge";
-        badge.textContent = `${{unit.count}}語`;
-
-        const rec = document.createElement("span");
-        rec.className = "unit-record";
-        const best = bestScores[unit.id];
-        rec.textContent = best ? `最高 ${{best.correct}}/${{best.total}} (${{best.pct.toFixed(1)}}%)` : "未挑戦";
-
+        badge.className = "unit-badge" + (unit.comingSoon ? " coming-soon" : "");
+        badge.textContent = unit.comingSoon ? "Coming Soon" : `${{unit.count}}語`;
         top.appendChild(badge);
-        top.appendChild(rec);
+
+        if (!unit.comingSoon && bestScores[unit.id]) {{
+          const best = bestScores[unit.id];
+          const rec = document.createElement("span");
+          rec.className = "unit-record";
+          rec.textContent = `最高 ${{best.correct}}/${{best.total}} (${{best.pct.toFixed(1)}}%)`;
+          top.appendChild(rec);
+        }}
 
         const body = document.createElement("div");
         const title = document.createElement("div");
@@ -3153,20 +3212,29 @@ html_content = f'''<!DOCTYPE html>
         const actions = document.createElement("div");
         actions.className = "unit-actions";
 
-        const startBtn = document.createElement("button");
-        startBtn.type = "button";
-        startBtn.className = "btn-unit-start";
-        startBtn.textContent = "クイズを始める";
-        startBtn.addEventListener("click", () => startUnit(unit.id, "quiz"));
+        if (unit.comingSoon) {{
+          const disabledBtn = document.createElement("button");
+          disabledBtn.type = "button";
+          disabledBtn.className = "btn-unit-disabled";
+          disabledBtn.disabled = true;
+          disabledBtn.textContent = "Coming Soon";
+          actions.appendChild(disabledBtn);
+        }} else {{
+          const startBtn = document.createElement("button");
+          startBtn.type = "button";
+          startBtn.className = "btn-unit-start";
+          startBtn.textContent = "クイズを始める";
+          startBtn.addEventListener("click", () => startUnit(unit.id, "quiz"));
 
-        const listBtn = document.createElement("button");
-        listBtn.type = "button";
-        listBtn.className = "btn-unit-list";
-        listBtn.textContent = "単語帳を見る";
-        listBtn.addEventListener("click", () => startUnit(unit.id, "wordbook"));
+          const listBtn = document.createElement("button");
+          listBtn.type = "button";
+          listBtn.className = "btn-unit-list";
+          listBtn.textContent = "単語帳を見る";
+          listBtn.addEventListener("click", () => startUnit(unit.id, "wordbook"));
 
-        actions.appendChild(startBtn);
-        actions.appendChild(listBtn);
+          actions.appendChild(startBtn);
+          actions.appendChild(listBtn);
+        }}
 
         card.appendChild(top);
         card.appendChild(body);
@@ -3201,7 +3269,7 @@ html_content = f'''<!DOCTYPE html>
     }}
 
     function selectUnit(unitId, options = {{ reset: true }}) {{
-      const target = WORD_UNITS.find(u => u.id === unitId);
+      const target = WORD_UNITS.find(u => u.id === unitId && !u.comingSoon);
       if (!target) return;
       const changed = (activeUnitId !== target.id);
       activeUnitId = target.id;
@@ -3220,6 +3288,8 @@ html_content = f'''<!DOCTYPE html>
     }}
 
     function startUnit(unitId, targetView = "quiz") {{
+      const target = WORD_UNITS.find(u => u.id === unitId && !u.comingSoon);
+      if (!target) return;
       selectUnit(unitId, {{ reset: true }});
       if (targetView === "wordbook") {{
         showWordbookTab();
@@ -3503,14 +3573,14 @@ html_content = f'''<!DOCTYPE html>
     let savedUnit = "501-600";
     try {{
       const lsUnit = localStorage.getItem("wordbook_last_unit");
-      if (lsUnit && WORD_UNITS.some(u => u.id === lsUnit)) {{
+      if (lsUnit && WORD_UNITS.some(u => u.id === lsUnit && !u.comingSoon)) {{
         savedUnit = lsUnit;
       }}
     }} catch (_) {{}}
 
     const urlParams = new URLSearchParams(window.location.search);
     const paramRange = urlParams.get("range");
-    if (paramRange && WORD_UNITS.some(u => u.id === paramRange)) {{
+    if (paramRange && WORD_UNITS.some(u => u.id === paramRange && !u.comingSoon)) {{
       startUnit(paramRange, "quiz");
     }} else {{
       selectUnit(savedUnit, {{ reset: true }});
