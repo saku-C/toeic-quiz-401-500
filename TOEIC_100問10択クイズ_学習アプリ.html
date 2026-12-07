@@ -1272,6 +1272,29 @@
       .notes-text {
         font-size: 0.74rem;
       }
+      .pachinko-ticker {
+        height: 18px;
+        font-size: 0.66rem;
+        letter-spacing: 0.08em;
+      }
+      #comboHud {
+        top: 52px;
+        right: 8px;
+      }
+      .combo-hud-num {
+        font-size: 1.75rem;
+      }
+      .combo-hud-label {
+        font-size: 0.68rem;
+      }
+      .combo-hud-sub {
+        font-size: 0.62rem;
+        padding: 0.06rem 0.36rem;
+      }
+      .patrol-lamp {
+        width: 80px;
+        height: 80px;
+      }
     }
 
     @media (max-height: 520px) {
@@ -1334,25 +1357,28 @@
       animation: pachinkoSpin 14s linear infinite;
     }
 
+    body.hyper-turbo.hyper-tier-1 .pachinko-rays {
+      opacity: 0.34;
+    }
     body.hyper-turbo.hyper-tier-2 .pachinko-rays {
-      opacity: 0.65;
+      opacity: 0.75;
     }
     body.hyper-turbo.hyper-tier-3 .pachinko-rays {
-      opacity: 0.85;
-      animation-duration: 9s;
+      opacity: 0.95;
+      animation-duration: 7.5s;
       background: repeating-conic-gradient(
         from 0deg,
-        rgba(250, 204, 21, 0.3) 0deg 8deg,
-        rgba(239, 68, 68, 0.22) 8deg 14deg,
+        rgba(250, 204, 21, 0.34) 0deg 8deg,
+        rgba(239, 68, 68, 0.26) 8deg 14deg,
         transparent 14deg 24deg,
-        rgba(192, 38, 211, 0.28) 24deg 32deg,
-        rgba(56, 189, 248, 0.22) 32deg 38deg,
+        rgba(192, 38, 211, 0.32) 24deg 32deg,
+        rgba(56, 189, 248, 0.26) 32deg 38deg,
         transparent 38deg 48deg
       );
     }
     body.hyper-turbo.hyper-tier-4 .pachinko-rays {
       opacity: 1;
-      animation-duration: 5.5s;
+      animation-duration: 4.2s;
     }
 
     .hyper-flash {
@@ -1362,13 +1388,246 @@
       pointer-events: none;
     }
     .hyper-flash.flash-ok {
-      background: radial-gradient(circle at center, rgba(250, 204, 21, 0.52) 0%, rgba(168, 85, 247, 0.26) 50%, transparent 82%);
-      animation: hyperFlashOk 0.26s ease-out;
+      background: radial-gradient(circle at center, rgba(250, 204, 21, 0.62) 0%, rgba(168, 85, 247, 0.32) 50%, transparent 82%);
+      animation: hyperFlashOk 0.28s ease-out;
+    }
+    .hyper-flash.flash-rainbow {
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.78) 0%, rgba(250, 204, 21, 0.52) 32%, rgba(236, 72, 153, 0.36) 58%, rgba(56, 189, 248, 0.28) 76%, transparent 92%);
+      animation: hyperFlashOk 0.36s ease-out;
     }
     .hyper-flash.flash-ng {
       background: radial-gradient(circle at center, rgba(239, 68, 68, 0.6) 0%, rgba(127, 29, 29, 0.34) 55%, transparent 84%);
       animation: hyperFlashNg 0.28s ease-out;
     }
+
+    /* 前面パチンコ・コンボ過負荷レイヤー (クリック透過) */
+    #hyperFgLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 45;
+      display: none;
+    }
+    body.hyper-turbo.in-quiz-view #hyperFgLayer {
+      display: block;
+    }
+    #hyperFgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pachinko-frame {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    body.hyper-turbo.hyper-tier-1 .pachinko-frame {
+      opacity: 0.58;
+      box-shadow: inset 0 0 38px rgba(250, 204, 21, 0.45), inset 0 0 76px rgba(220, 38, 38, 0.35);
+    }
+    body.hyper-turbo.hyper-tier-2 .pachinko-frame {
+      opacity: 0.92;
+      border: 4px solid #facc15;
+      box-shadow: inset 0 0 50px rgba(250, 204, 21, 0.68), inset 0 0 98px rgba(220, 38, 38, 0.58);
+      animation: framePulse 0.42s ease-in-out infinite alternate;
+    }
+    body.hyper-turbo.hyper-tier-3 .pachinko-frame {
+      opacity: 1;
+      border: 5px solid #facc15;
+      box-shadow: inset 0 0 64px rgba(250, 204, 21, 0.85), inset 0 0 116px rgba(192, 38, 211, 0.72);
+      animation: rainbowBorder 1.0s linear infinite;
+    }
+    body.hyper-turbo.hyper-tier-4 .pachinko-frame {
+      opacity: 1;
+      border: 6px solid #fef08a;
+      box-shadow: inset 0 0 84px rgba(254, 240, 138, 0.92), inset 0 0 144px rgba(239, 68, 68, 0.85);
+      animation: rainbowBorder 0.52s linear infinite;
+    }
+
+    .patrol-lamp {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .patrol-lamp.tl { top: -32px; left: -32px; background: radial-gradient(circle, #fef08a 0%, #ef4444 55%, transparent 75%); }
+    .patrol-lamp.tr { top: -32px; right: -32px; background: radial-gradient(circle, #fef08a 0%, #c026d3 55%, transparent 75%); }
+    .patrol-lamp.bl { bottom: -32px; left: -32px; background: radial-gradient(circle, #38bdf8 0%, #7e22ce 55%, transparent 75%); }
+    .patrol-lamp.br { bottom: -32px; right: -32px; background: radial-gradient(circle, #fef08a 0%, #dc2626 55%, transparent 75%); }
+
+    body.hyper-turbo.hyper-tier-2 .patrol-lamp {
+      animation: patrolBlink 0.36s ease-in-out infinite alternate;
+    }
+    body.hyper-turbo.hyper-tier-3 .patrol-lamp {
+      animation: patrolBlink 0.22s ease-in-out infinite alternate;
+    }
+    body.hyper-turbo.hyper-tier-4 .patrol-lamp {
+      animation: patrolBlink 0.14s ease-in-out infinite alternate;
+    }
+    body.hyper-turbo.hyper-tier-2 .patrol-lamp.tr,
+    body.hyper-turbo.hyper-tier-2 .patrol-lamp.bl,
+    body.hyper-turbo.hyper-tier-3 .patrol-lamp.tr,
+    body.hyper-turbo.hyper-tier-3 .patrol-lamp.bl,
+    body.hyper-turbo.hyper-tier-4 .patrol-lamp.tr,
+    body.hyper-turbo.hyper-tier-4 .patrol-lamp.bl {
+      animation-delay: 0.16s;
+    }
+
+    .pachinko-ticker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      overflow: hidden;
+      display: none;
+      align-items: center;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 48;
+      border-top: 1px solid rgba(254, 240, 138, 0.7);
+      border-bottom: 1px solid rgba(254, 240, 138, 0.7);
+      text-shadow: 0 1px 2px #000000, 0 0 8px rgba(0, 0, 0, 0.9);
+    }
+    .pachinko-ticker.top { top: 0; }
+    .pachinko-ticker.bottom { bottom: 0; }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 0;
+      will-change: transform;
+      animation: tickerScrollLeft 10s linear infinite;
+    }
+    .pachinko-ticker.bottom .ticker-track {
+      animation: tickerScrollRight 8.5s linear infinite;
+    }
+
+    body.hyper-turbo.hyper-tier-1 .pachinko-ticker.top {
+      display: flex;
+      background: linear-gradient(90deg, rgba(69, 10, 10, 0.92), rgba(147, 51, 234, 0.9), rgba(69, 10, 10, 0.92));
+      color: #fde047;
+    }
+    body.hyper-turbo.hyper-tier-2 .pachinko-ticker {
+      display: flex;
+      background: repeating-linear-gradient(-45deg, #450a0a 0 14px, #b91c1c 14px 28px);
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.65);
+    }
+    body.hyper-turbo.hyper-tier-2 .ticker-track { animation-duration: 7.2s; }
+    body.hyper-turbo.hyper-tier-3 .pachinko-ticker {
+      display: flex;
+      background: linear-gradient(90deg, #dc2626, #f59e0b, #16a34a, #0284c7, #9333ea, #ec4899, #dc2626);
+      background-size: 200% 100%;
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.9);
+      animation: rainbowFlow 1.6s linear infinite;
+    }
+    body.hyper-turbo.hyper-tier-3 .ticker-track { animation-duration: 4.8s; }
+    body.hyper-turbo.hyper-tier-4 .pachinko-ticker {
+      display: flex;
+      background: linear-gradient(90deg, #ef4444, #facc15, #4ade80, #38bdf8, #c026d3, #f43f5e, #ef4444);
+      background-size: 200% 100%;
+      color: #ffffff;
+      box-shadow: 0 0 28px #fde047;
+      animation: rainbowFlow 0.75s linear infinite;
+    }
+    body.hyper-turbo.hyper-tier-4 .ticker-track { animation-duration: 3.0s; }
+
+    #comboHud {
+      position: absolute;
+      right: max(14px, 2vw);
+      top: 66px;
+      text-align: right;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      transform: skewX(-10deg);
+      pointer-events: none;
+      z-index: 49;
+    }
+    #comboHud.visible {
+      display: flex;
+    }
+    #comboHud.slam {
+      animation: comboSlam 0.34s cubic-bezier(0.18, 1.5, 0.36, 1);
+    }
+    .combo-hud-num {
+      font-size: clamp(2.1rem, 4.8vw, 3.5rem);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.92;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 48%, #ef4444 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 #000000) drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
+    }
+    body.hyper-turbo.hyper-tier-3 .combo-hud-num,
+    body.hyper-turbo.hyper-tier-4 .combo-hud-num {
+      background: linear-gradient(90deg, #fef08a, #ef4444, #ec4899, #38bdf8, #4ade80, #fef08a);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowFlow 1.1s linear infinite, comboJitter 0.24s ease-in-out infinite alternate;
+      filter: drop-shadow(0 2px 0 #000000) drop-shadow(0 0 18px rgba(250, 204, 21, 0.95));
+    }
+    .combo-hud-label {
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fef08a;
+      text-shadow: 0 1.5px 0 #000000, 0 0 10px #dc2626;
+      margin-top: 0.08rem;
+    }
+    .combo-hud-sub {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      background: linear-gradient(90deg, #dc2626, #9333ea);
+      border: 1.5px solid #facc15;
+      padding: 0.08rem 0.5rem;
+      border-radius: 4px;
+      margin-top: 0.15rem;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+    }
+
+    #pachinkoStamps {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 47;
+    }
+    .pachinko-stamp {
+      position: absolute;
+      font-weight: 900;
+      font-style: italic;
+      font-size: clamp(0.82rem, 1.9vw, 1.15rem);
+      letter-spacing: 0.06em;
+      padding: 0.18rem 0.72rem;
+      border-radius: 6px;
+      border: 2px solid #fef08a;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.85), 0 3px 0 #000000;
+      text-shadow: 0 1.5px 0 #000000;
+      animation: stampPop 0.7s cubic-bezier(0.16, 1.38, 0.34, 1) forwards;
+    }
+    .pachinko-stamp.gold { background: linear-gradient(135deg, #ca8a04, #facc15); color: #09020f; text-shadow: 0 0 6px #ffffff; }
+    .pachinko-stamp.crimson { background: linear-gradient(135deg, #991b1b, #ef4444); color: #fef9c3; }
+    .pachinko-stamp.purple { background: linear-gradient(135deg, #581c87, #c026d3); color: #fef08a; }
+    .pachinko-stamp.rainbow { background: linear-gradient(90deg, #dc2626, #facc15, #16a34a, #0284c7, #c026d3); color: #ffffff; border-color: #ffffff; }
 
     #pachinkoOverlay {
       position: fixed;
@@ -1396,19 +1655,22 @@
     .pachinko-banner.show {
       animation: pachinkoPop 0.72s cubic-bezier(0.18, 1.35, 0.38, 1) forwards;
     }
+    .pachinko-banner.show.milestone {
+      animation: pachinkoMilestone 1.02s cubic-bezier(0.16, 1.42, 0.34, 1) forwards;
+    }
     .pachinko-banner.tier-2 {
-      min-width: min(86vw, 440px);
+      min-width: min(88vw, 460px);
       border-width: 2.5px;
-      background: linear-gradient(90deg, #1a041f 0%, #dc2626 32%, #facc15 50%, #dc2626 68%, #1a041f 100%);
-      box-shadow: 0 0 24px #facc15, 0 0 42px #dc2626;
+      background: linear-gradient(90deg, #1a041f 0%, #dc2626 30%, #facc15 50%, #dc2626 70%, #1a041f 100%);
+      box-shadow: 0 0 28px #facc15, 0 0 48px #dc2626;
     }
     .pachinko-banner.tier-3,
     .pachinko-banner.tier-4 {
-      min-width: min(92vw, 560px);
+      min-width: min(94vw, 600px);
       border-width: 3px;
       border-color: #fef08a;
-      background: linear-gradient(90deg, #4c0519 0%, #dc2626 22%, #facc15 42%, #ffffff 50%, #c026d3 68%, #2563eb 86%, #14031c 100%);
-      box-shadow: 0 0 30px #fde047, 0 0 54px #c026d3, 0 0 72px #ef4444;
+      background: linear-gradient(90deg, #4c0519 0%, #dc2626 20%, #facc15 40%, #ffffff 50%, #c026d3 68%, #2563eb 86%, #14031c 100%);
+      box-shadow: 0 0 34px #fde047, 0 0 60px #c026d3, 0 0 82px #ef4444;
     }
     .pachinko-tier {
       font-size: clamp(1rem, 2.8vw, 1.35rem);
@@ -1454,6 +1716,80 @@
       0% { transform: scale(1); }
       45% { transform: scale(1.015); }
       100% { transform: scale(1); }
+    }
+
+    @keyframes hyperPunchBig {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.025) translateY(-3px) rotate(0.35deg); }
+      70% { transform: scale(0.996) translateY(1px); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes hyperScreenKick {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      45% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, -1px); }
+    }
+
+    @keyframes pachinkoMilestone {
+      0% { opacity: 0; transform: scale(0.4) skewX(-14deg) translateY(14px); }
+      18% { opacity: 1; transform: scale(1.18) skewX(-12deg) translateY(0); }
+      78% { opacity: 1; transform: scale(1.06) skewX(-12deg) translateY(0); }
+      100% { opacity: 0; transform: scale(1.12) skewX(-12deg) translateY(-14px); }
+    }
+
+    @keyframes stampPop {
+      0% { opacity: 0; transform: scale(0.35) rotate(var(--stamp-rot, -6deg)); }
+      24% { opacity: 1; transform: scale(1.16) rotate(var(--stamp-rot, -6deg)); }
+      76% { opacity: 1; transform: scale(1) rotate(var(--stamp-rot, -6deg)) translateY(-8px); }
+      100% { opacity: 0; transform: scale(1.05) rotate(var(--stamp-rot, -6deg)) translateY(-18px); }
+    }
+
+    @keyframes comboSlam {
+      0% { transform: skewX(-10deg) scale(1.48) rotate(2deg); }
+      60% { transform: skewX(-10deg) scale(0.96); }
+      100% { transform: skewX(-10deg) scale(1); }
+    }
+
+    @keyframes comboJitter {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(-1px, 1px); }
+      100% { transform: translate(1px, -1px); }
+    }
+
+    @keyframes tickerScrollLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes tickerScrollRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes framePulse {
+      0% { border-color: #facc15; filter: brightness(1); }
+      100% { border-color: #ef4444; filter: brightness(1.2); }
+    }
+
+    @keyframes rainbowBorder {
+      0% { border-color: #ef4444; }
+      20% { border-color: #facc15; }
+      40% { border-color: #4ade80; }
+      60% { border-color: #38bdf8; }
+      80% { border-color: #c026d3; }
+      100% { border-color: #ef4444; }
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes patrolBlink {
+      0% { opacity: 0.12; transform: scale(0.85); }
+      100% { opacity: 0.82; transform: scale(1.22); }
     }
 
     @keyframes counterPopOk {
@@ -1546,14 +1882,23 @@
       color: #fef9c3;
     }
 
+    body.hyper-turbo.hyper-tier-2 .quiz-card {
+      border-color: #facc15;
+      box-shadow:
+        0 0 22px rgba(250, 204, 21, 0.8),
+        0 0 38px rgba(220, 38, 38, 0.72),
+        inset 0 0 20px rgba(250, 204, 21, 0.22);
+    }
+
     body.hyper-turbo.hyper-tier-3 .quiz-card,
     body.hyper-turbo.hyper-tier-4 .quiz-card {
       border-color: #fde047;
       box-shadow:
-        0 0 22px #facc15,
-        0 0 42px #dc2626,
-        0 0 60px #a855f7,
-        inset 0 0 22px rgba(250, 204, 21, 0.26);
+        0 0 26px #facc15,
+        0 0 48px #dc2626,
+        0 0 68px #a855f7,
+        inset 0 0 26px rgba(250, 204, 21, 0.3);
+      animation: rainbowBorder 1.2s linear infinite;
     }
 
     body.hyper-turbo .quiz-card.hyper-shake {
@@ -1561,6 +1906,12 @@
     }
     body.hyper-turbo .quiz-card.hyper-punch {
       animation: hyperPunch 0.18s ease-out;
+    }
+    body.hyper-turbo .quiz-card.hyper-punch-big {
+      animation: hyperPunchBig 0.24s ease-out;
+    }
+    body.hyper-turbo .container.hyper-screen-kick {
+      animation: hyperScreenKick 0.22s ease-out;
     }
 
     body.hyper-turbo .title-group h1 {
@@ -1956,6 +2307,23 @@
     <canvas id="hyperCanvas"></canvas>
     <div class="hyper-flash" id="hyperFlash"></div>
   </div>
+  <div id="hyperFgLayer" aria-hidden="true">
+    <div id="pachinkoFrame" class="pachinko-frame">
+      <span class="patrol-lamp tl"></span>
+      <span class="patrol-lamp tr"></span>
+      <span class="patrol-lamp bl"></span>
+      <span class="patrol-lamp br"></span>
+    </div>
+    <div id="pachinkoTickerTop" class="pachinko-ticker top"><div class="ticker-track" id="tickerTrackTop"></div></div>
+    <div id="pachinkoTickerBottom" class="pachinko-ticker bottom"><div class="ticker-track" id="tickerTrackBottom"></div></div>
+    <canvas id="hyperFgCanvas"></canvas>
+    <div id="pachinkoStamps"></div>
+    <div id="comboHud" class="combo-hud">
+      <div class="combo-hud-num" id="comboHudNum">2</div>
+      <div class="combo-hud-label" id="comboHudLabel">COMBO!!</div>
+      <div class="combo-hud-sub" id="comboHudSub">RUSH</div>
+    </div>
+  </div>
   <div id="pachinkoOverlay" aria-hidden="true">
     <div class="pachinko-banner" id="pachinkoBanner">
       <div class="pachinko-tier" id="pachinkoTier"></div>
@@ -2137,6 +2505,11 @@
     let hyperBursts = [];
     let hyperBolts = [];
     let hyperCtx = null;
+    let hyperFgCtx = null;
+    let hyperRings = [];
+    let hyperCoins = [];
+    let hyperConfetti = [];
+    let hyperFgBolts = [];
     let hyperW = 0;
     let hyperH = 0;
     let hyperLastTs = 0;
@@ -2383,11 +2756,18 @@
     }
 
     function getComboTier(combo) {
-      if (combo >= 20) return 4;
-      if (combo >= 10) return 3;
-      if (combo >= 5) return 2;
+      if (combo >= 15) return 4;
+      if (combo >= 8) return 3;
+      if (combo >= 4) return 2;
       if (combo >= 2) return 1;
       return 0;
+    }
+
+    function resetComboVisuals() {
+      const hud = document.getElementById("comboHud");
+      if (hud) hud.classList.remove("visible", "slam");
+      const stamps = document.getElementById("pachinkoStamps");
+      if (stamps) stamps.innerHTML = "";
     }
 
     function updateHyperTierClasses(tier) {
@@ -2395,20 +2775,29 @@
       document.body.classList.remove("hyper-tier-1", "hyper-tier-2", "hyper-tier-3", "hyper-tier-4");
       if (turboLevel === 2 && tier >= 1) {
         document.body.classList.add(`hyper-tier-${tier}`);
+      } else {
+        resetComboVisuals();
       }
     }
 
     function resizeHyperCanvas() {
       const canvas = document.getElementById("hyperCanvas");
-      if (!canvas) return;
+      const fgCanvas = document.getElementById("hyperFgCanvas");
+      if (!canvas && !fgCanvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       hyperW = window.innerWidth;
       hyperH = window.innerHeight;
-      canvas.width = Math.max(1, Math.floor(hyperW * dpr));
-      canvas.height = Math.max(1, Math.floor(hyperH * dpr));
-      hyperCtx = canvas.getContext("2d");
-      if (hyperCtx) {
-        hyperCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (canvas) {
+        canvas.width = Math.max(1, Math.floor(hyperW * dpr));
+        canvas.height = Math.max(1, Math.floor(hyperH * dpr));
+        hyperCtx = canvas.getContext("2d");
+        if (hyperCtx) hyperCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      if (fgCanvas) {
+        fgCanvas.width = Math.max(1, Math.floor(hyperW * dpr));
+        fgCanvas.height = Math.max(1, Math.floor(hyperH * dpr));
+        hyperFgCtx = fgCanvas.getContext("2d");
+        if (hyperFgCtx) hyperFgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
     }
 
@@ -2559,6 +2948,132 @@
       return grad;
     }
 
+    function spawnShockwaveRing(tier, delayScale = 1) {
+      if (!hyperCanvasActive || !hyperW || !hyperH || hyperRings.length >= 12) return;
+      const palette = ["#fef08a", "#facc15", "#ec4899", "#38bdf8", "#4ade80"];
+      const color = tier >= 3 ? palette[Math.floor(Math.random() * palette.length)] : (tier >= 2 ? "#facc15" : "#fb923c");
+      hyperRings.push({
+        x: hyperW * 0.5,
+        y: hyperH * 0.44,
+        r: 22 * delayScale,
+        maxR: Math.max(hyperW, hyperH) * (0.48 + tier * 0.12),
+        life: 0,
+        maxLife: 0.42 + tier * 0.06,
+        color,
+        width: 4 + tier * 1.4
+      });
+    }
+
+    function spawnGoldCoins(count, tier) {
+      if (!hyperCanvasActive || !hyperW || !hyperH) return;
+      for (let i = 0; i < count && hyperCoins.length < 70; i++) {
+        const fromLeft = (i % 2 === 0);
+        const startX = fromLeft ? (Math.random() * Math.min(120, hyperW * 0.2)) : (hyperW - Math.random() * Math.min(120, hyperW * 0.2));
+        const vxDir = fromLeft ? 1 : -1;
+        hyperCoins.push({
+          x: startX,
+          y: hyperH * (0.75 + Math.random() * 0.22),
+          vx: vxDir * (1.8 + Math.random() * (4.4 + tier * 0.7)),
+          vy: -(8.5 + Math.random() * (6.2 + tier * 1.1)),
+          r: 8 + Math.random() * 6,
+          spin: Math.random() * Math.PI * 2,
+          spinSpeed: (Math.random() < 0.5 ? 1 : -1) * (8 + Math.random() * 10),
+          life: 0,
+          maxLife: 1.3 + Math.random() * 0.7
+        });
+      }
+    }
+
+    function spawnConfetti(count, tier) {
+      if (!hyperCanvasActive || !hyperW || !hyperH) return;
+      const palette = tier >= 3
+        ? ["#facc15", "#ef4444", "#ec4899", "#38bdf8", "#4ade80", "#ffffff"]
+        : ["#facc15", "#fb923c", "#ef4444", "#c084fc", "#fef08a"];
+      for (let i = 0; i < count && hyperConfetti.length < 110; i++) {
+        const fromSide = Math.random() < 0.4;
+        let x, y, vx, vy;
+        if (fromSide) {
+          const left = Math.random() < 0.5;
+          x = left ? -10 : hyperW + 10;
+          y = hyperH * (0.1 + Math.random() * 0.55);
+          vx = (left ? 1 : -1) * (3 + Math.random() * 6);
+          vy = -(1 + Math.random() * 4);
+        } else {
+          x = Math.random() * hyperW;
+          y = -12;
+          vx = (Math.random() - 0.5) * 4.5;
+          vy = 2.5 + Math.random() * 4.2;
+        }
+        hyperConfetti.push({
+          x, y, vx, vy,
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 14,
+          flip: Math.random() * Math.PI * 2,
+          life: 0,
+          maxLife: 1.4 + Math.random() * 0.9,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function spawnFgLightning(color, branches = 2) {
+      if (!hyperW || !hyperH || hyperFgBolts.length >= 12) return;
+      const side = Math.random() < 0.5;
+      const startX = side ? hyperW * (0.01 + Math.random() * 0.14) : hyperW * (0.85 + Math.random() * 0.14);
+      const endX = startX + (side ? 1 : -1) * (30 + Math.random() * 90);
+      const endY = hyperH * (0.45 + Math.random() * 0.48);
+      const seg = (x0, y0, x1, y1, disp, depth) => {
+        if (depth === 0) return [[x0, y0], [x1, y1]];
+        const mx = (x0 + x1) * 0.5 + (Math.random() - 0.5) * disp;
+        const my = (y0 + y1) * 0.5 + (Math.random() - 0.5) * (disp * 0.35);
+        return seg(x0, y0, mx, my, disp * 0.55, depth - 1).concat(seg(mx, my, x1, y1, disp * 0.55, depth - 1).slice(1));
+      };
+      const pts = seg(startX, 0, endX, endY, 75, 4);
+      hyperFgBolts.push({ pts, color, life: 0, maxLife: 0.24 });
+      for (let b = 0; b < branches; b++) {
+        const pick = pts[Math.floor(pts.length * (0.25 + Math.random() * 0.5))];
+        if (pick) {
+          hyperFgBolts.push({
+            pts: seg(pick[0], pick[1], pick[0] + (Math.random() - 0.5) * 90, pick[1] + 60 + Math.random() * 110, 40, 3),
+            color,
+            life: 0,
+            maxLife: 0.2
+          });
+        }
+      }
+    }
+
+    function drawSpeedlines(tier) {
+      if (!hyperFgCtx || tier < 2 || !hyperW || !hyperH) return;
+      const cx = hyperW * 0.5;
+      const cy = hyperH * 0.5;
+      const maxDist = Math.hypot(cx, cy);
+      const innerClear = maxDist * (tier >= 4 ? 0.58 : (tier === 3 ? 0.63 : 0.68));
+      const count = tier >= 4 ? 46 : (tier === 3 ? 34 : 24);
+      const colors = tier >= 3
+        ? ["rgba(254, 240, 138, 0.55)", "rgba(239, 68, 68, 0.45)", "rgba(56, 189, 248, 0.45)", "rgba(192, 38, 211, 0.45)"]
+        : ["rgba(250, 204, 21, 0.42)", "rgba(239, 68, 68, 0.34)"];
+      hyperFgCtx.save();
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2 + hyperTick * (tier >= 3 ? 1.4 : 0.75) + Math.sin(hyperTick * 9 + i) * 0.04;
+        const pulse = 0.55 + 0.45 * Math.sin(hyperTick * 16 + i * 1.7);
+        const startR = innerClear + pulse * (maxDist * 0.08);
+        const x0 = cx + Math.cos(ang) * startR;
+        const y0 = cy + Math.sin(ang) * startR;
+        const x1 = cx + Math.cos(ang) * maxDist;
+        const y1 = cy + Math.sin(ang) * maxDist;
+        hyperFgCtx.strokeStyle = colors[i % colors.length];
+        hyperFgCtx.lineWidth = (1.5 + pulse * (tier >= 3 ? 3.2 : 2.1));
+        hyperFgCtx.beginPath();
+        hyperFgCtx.moveTo(x0, y0);
+        hyperFgCtx.lineTo(x1, y1);
+        hyperFgCtx.stroke();
+      }
+      hyperFgCtx.restore();
+    }
+
     function stepHyperCanvas(ts) {
       if (!hyperCanvasActive || !hyperCtx) return;
       const dt = Math.min(0.05, hyperLastTs ? (ts - hyperLastTs) / 1000 : 0.016);
@@ -2566,13 +3081,25 @@
       hyperTick += dt;
 
       hyperCtx.clearRect(0, 0, hyperW, hyperH);
+      if (hyperFgCtx) hyperFgCtx.clearRect(0, 0, hyperW, hyperH);
 
       const tier = currentHyperTier;
-      const spawnFlames = 3 + tier * 2;
+      const spawnFlames = 3 + tier * 3;
       for (let i = 0; i < spawnFlames; i++) spawnFlameParticle(tier);
-      if (Math.random() < 0.45 + tier * 0.15) spawnEmberParticle(tier);
-      if (Math.random() < (0.014 + tier * 0.012)) {
+      if (Math.random() < 0.45 + tier * 0.18) spawnEmberParticle(tier);
+      if (Math.random() < (0.014 + tier * 0.02)) {
         spawnLightningBolt(tier >= 3 ? "#facc15" : "#a855f7", tier >= 2 ? 2 : 1);
+      }
+      if (document.body.classList.contains("in-quiz-view") && tier >= 2) {
+        if (Math.random() < (tier >= 4 ? 0.1 : (tier === 3 ? 0.055 : 0.025))) {
+          spawnFgLightning(tier >= 3 ? "#fef08a" : "#facc15", tier >= 3 ? 2 : 1);
+        }
+        if (tier >= 3 && Math.random() < (tier === 4 ? 0.35 : 0.18)) {
+          spawnConfetti(1, tier);
+        }
+        if (tier >= 3 && Math.random() < (tier === 4 ? 0.16 : 0.08)) {
+          spawnGoldCoins(1, tier);
+        }
       }
 
       hyperCtx.save();
@@ -2657,6 +3184,113 @@
       }
 
       hyperCtx.restore();
+
+      if (hyperFgCtx && document.body.classList.contains("in-quiz-view")) {
+        drawSpeedlines(tier);
+
+        for (let i = hyperRings.length - 1; i >= 0; i--) {
+          const rg = hyperRings[i];
+          rg.life += dt;
+          if (rg.life >= rg.maxLife) {
+            hyperRings.splice(i, 1);
+            continue;
+          }
+          const t = rg.life / rg.maxLife;
+          const r = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - t, 2));
+          hyperFgCtx.save();
+          hyperFgCtx.globalAlpha = Math.max(0, (1 - t) * 0.85);
+          hyperFgCtx.strokeStyle = rg.color;
+          hyperFgCtx.shadowColor = rg.color;
+          hyperFgCtx.shadowBlur = 14;
+          hyperFgCtx.lineWidth = Math.max(1.5, rg.width * (1 - t * 0.7));
+          hyperFgCtx.beginPath();
+          hyperFgCtx.arc(rg.x, rg.y, r, 0, Math.PI * 2);
+          hyperFgCtx.stroke();
+          hyperFgCtx.restore();
+        }
+
+        for (let i = hyperConfetti.length - 1; i >= 0; i--) {
+          const c = hyperConfetti[i];
+          c.life += dt;
+          if (c.life >= c.maxLife || c.y > hyperH + 24) {
+            hyperConfetti.splice(i, 1);
+            continue;
+          }
+          c.x += (c.vx + Math.sin(hyperTick * 6 + c.flip) * 0.9) * (dt * 60);
+          c.y += c.vy * (dt * 60);
+          c.vy += 0.08 * (dt * 60);
+          c.rot += c.rotSpeed * dt;
+          const scaleY = Math.cos(hyperTick * 9 + c.flip);
+          hyperFgCtx.save();
+          hyperFgCtx.globalAlpha = Math.max(0, 1 - Math.pow(c.life / c.maxLife, 2));
+          hyperFgCtx.translate(c.x, c.y);
+          hyperFgCtx.rotate(c.rot);
+          hyperFgCtx.scale(1, Math.abs(scaleY) < 0.2 ? 0.2 : scaleY);
+          hyperFgCtx.fillStyle = c.color;
+          hyperFgCtx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+          hyperFgCtx.restore();
+        }
+
+        for (let i = hyperCoins.length - 1; i >= 0; i--) {
+          const cn = hyperCoins[i];
+          cn.life += dt;
+          if (cn.life >= cn.maxLife || cn.y > hyperH + 36) {
+            hyperCoins.splice(i, 1);
+            continue;
+          }
+          cn.x += cn.vx * (dt * 60);
+          cn.y += cn.vy * (dt * 60);
+          cn.vy += 0.34 * (dt * 60);
+          cn.spin += cn.spinSpeed * dt;
+          const squish = Math.max(0.22, Math.abs(Math.cos(cn.spin)));
+          hyperFgCtx.save();
+          hyperFgCtx.globalAlpha = Math.max(0, 1 - Math.pow(cn.life / cn.maxLife, 3));
+          hyperFgCtx.translate(cn.x, cn.y);
+          hyperFgCtx.scale(squish, 1);
+          hyperFgCtx.fillStyle = "#facc15";
+          hyperFgCtx.strokeStyle = "#fef9c3";
+          hyperFgCtx.lineWidth = 1.8;
+          hyperFgCtx.beginPath();
+          hyperFgCtx.arc(0, 0, cn.r, 0, Math.PI * 2);
+          hyperFgCtx.fill();
+          hyperFgCtx.stroke();
+          if (squish > 0.5) {
+            hyperFgCtx.fillStyle = "#92400e";
+            hyperFgCtx.font = `900 ${Math.round(cn.r * 1.15)}px sans-serif`;
+            hyperFgCtx.textAlign = "center";
+            hyperFgCtx.textBaseline = "middle";
+            hyperFgCtx.fillText("7", 0, 1);
+          }
+          hyperFgCtx.restore();
+        }
+
+        for (let i = hyperFgBolts.length - 1; i >= 0; i--) {
+          const fb = hyperFgBolts[i];
+          fb.life += dt;
+          if (fb.life >= fb.maxLife) {
+            hyperFgBolts.splice(i, 1);
+            continue;
+          }
+          hyperFgCtx.save();
+          hyperFgCtx.globalAlpha = Math.max(0, 1 - fb.life / fb.maxLife);
+          hyperFgCtx.shadowColor = fb.color;
+          hyperFgCtx.shadowBlur = 18;
+          hyperFgCtx.strokeStyle = fb.color;
+          hyperFgCtx.lineWidth = 4;
+          hyperFgCtx.beginPath();
+          fb.pts.forEach((pt, idx) => {
+            if (idx === 0) hyperFgCtx.moveTo(pt[0], pt[1]);
+            else hyperFgCtx.lineTo(pt[0], pt[1]);
+          });
+          hyperFgCtx.stroke();
+          hyperFgCtx.shadowBlur = 0;
+          hyperFgCtx.strokeStyle = "#ffffff";
+          hyperFgCtx.lineWidth = 1.5;
+          hyperFgCtx.stroke();
+          hyperFgCtx.restore();
+        }
+      }
+
       hyperRafId = requestAnimationFrame(stepHyperCanvas);
     }
 
@@ -2681,8 +3315,15 @@
       hyperEmbers = [];
       hyperBursts = [];
       hyperBolts = [];
+      hyperRings = [];
+      hyperCoins = [];
+      hyperConfetti = [];
+      hyperFgBolts = [];
       if (hyperCtx && hyperW && hyperH) {
         hyperCtx.clearRect(0, 0, hyperW, hyperH);
+      }
+      if (hyperFgCtx && hyperW && hyperH) {
+        hyperFgCtx.clearRect(0, 0, hyperW, hyperH);
       }
     }
 
@@ -2708,6 +3349,76 @@
       }
     }
 
+    function updateComboHud(combo, tier) {
+      const hud = document.getElementById("comboHud");
+      const numEl = document.getElementById("comboHudNum");
+      const labelEl = document.getElementById("comboHudLabel");
+      const subEl = document.getElementById("comboHudSub");
+      const topTrack = document.getElementById("tickerTrackTop");
+      const botTrack = document.getElementById("tickerTrackBottom");
+
+      if (turboLevel !== 2 || combo < 2) {
+        if (hud) hud.classList.remove("visible", "slam");
+        return;
+      }
+      const subLabels = ["HIT", "COMBO RUSH", "FEVER!!", "SUPER FEVER!!", "MAX 確変!!"];
+      if (numEl) numEl.textContent = String(combo);
+      if (labelEl) labelEl.textContent = combo >= 8 ? "CHAIN!!" : "COMBO!!";
+      if (subEl) subEl.textContent = subLabels[Math.min(tier, 4)];
+      if (hud) {
+        hud.classList.add("visible");
+        hud.classList.remove("slam");
+        void hud.offsetWidth;
+        hud.classList.add("slam");
+      }
+
+      const tickerMsgs = [
+        "",
+        `COMBO RUSH // ${combo} COMBO // HYPER TURBO // 連続正解ボーナス // `,
+        `FEVER ZONE // 激アツ ${combo} COMBO!! // GOLD FEVER // 大当り継続中 // `,
+        `SUPER FEVER // 超激アツ ${combo} COMBO // 777 RUSH // 虹色ゾーン突入 // `,
+        `確変 MAX FEVER // ${combo} COMBO OVERDRIVE // 777 無双状態 // 最高到達点 // `
+      ];
+      const msg = (tickerMsgs[Math.min(tier, 4)] || "").repeat(4);
+      if (topTrack) topTrack.textContent = msg;
+      if (botTrack) botTrack.textContent = msg;
+    }
+
+    function spawnSideStamps(combo, tier) {
+      const wrap = document.getElementById("pachinkoStamps");
+      if (!wrap || tier < 1) return;
+      const pools = [
+        [],
+        ["NICE!", "RUSH!", "連チャン!", "GOOD!"],
+        ["FEVER!", "激アツ!", "大当り!", "継続!", `${combo}連!`],
+        ["SUPER FEVER!", "超激アツ!", "777!", "確変!", "無双!", `${combo}連!!`],
+        ["神連チャン!", "MAX OVERDRIVE!", "777 FEVER!", "確変継続!", "虹ゾーン!", `${combo}連突破!!`]
+      ];
+      const styles = ["gold", "crimson", "purple", "rainbow"];
+      const count = tier >= 3 ? 3 : (tier === 2 ? 2 : 1);
+      const list = pools[Math.min(tier, 4)];
+
+      for (let i = 0; i < count; i++) {
+        if (wrap.children.length > 14) wrap.firstElementChild.remove();
+        const el = document.createElement("div");
+        const styleClass = tier >= 3 ? styles[Math.floor(Math.random() * 4)] : styles[Math.floor(Math.random() * 3)];
+        el.className = `pachinko-stamp ${styleClass}`;
+        el.textContent = list[Math.floor(Math.random() * list.length)];
+
+        const onLeft = (i % 2 === 0);
+        const horiz = (2 + Math.random() * 7).toFixed(1);
+        const topPct = (18 + Math.random() * 48).toFixed(1);
+        const rot = ((onLeft ? -1 : 1) * (4 + Math.random() * 10)).toFixed(1);
+        if (onLeft) el.style.left = `${horiz}%`;
+        else el.style.right = `${horiz}%`;
+        el.style.top = `${topPct}%`;
+        el.style.setProperty("--stamp-rot", `${rot}deg`);
+
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 720);
+      }
+    }
+
     function triggerPachinkoEffect(isCorrect, combo) {
       if (turboLevel !== 2) return;
       const tier = isCorrect ? getComboTier(combo) : 0;
@@ -2716,9 +3427,10 @@
 
       const flashEl = document.getElementById("hyperFlash");
       if (flashEl) {
-        flashEl.classList.remove("flash-ok", "flash-ng");
+        flashEl.classList.remove("flash-ok", "flash-rainbow", "flash-ng");
         void flashEl.offsetWidth;
-        flashEl.classList.add(isCorrect ? "flash-ok" : "flash-ng");
+        if (!isCorrect) flashEl.classList.add("flash-ng");
+        else flashEl.classList.add(tier >= 3 ? "flash-rainbow" : "flash-ok");
       }
 
       const banner = document.getElementById("pachinkoBanner");
@@ -2726,15 +3438,42 @@
       const comboEl = document.getElementById("pachinkoCombo");
 
       if (isCorrect) {
+        updateComboHud(combo, tier);
+        spawnShockwaveRing(tier, 1);
+        if (tier >= 3) spawnShockwaveRing(tier, 1.8);
+        if (tier >= 1) {
+          const confettiCounts = [0, 14, 26, 42, 60];
+          spawnConfetti(confettiCounts[Math.min(tier, 4)], tier);
+          spawnSideStamps(combo, tier);
+        }
+        if (tier >= 2) {
+          const coinCounts = [0, 0, 12, 22, 34];
+          spawnGoldCoins(coinCounts[Math.min(tier, 4)], tier);
+          const fgBoltCounts = [0, 0, 1, 2, 4];
+          const fgBoltColor = tier >= 3 ? "#fef08a" : "#facc15";
+          for (let i = 0; i < fgBoltCounts[Math.min(tier, 4)]; i++) {
+            spawnFgLightning(fgBoltColor, tier >= 3 ? 2 : 1);
+          }
+          const container = document.querySelector(".container");
+          if (container) {
+            container.classList.remove("hyper-screen-kick");
+            void container.offsetWidth;
+            container.classList.add("hyper-screen-kick");
+            setTimeout(() => container.classList.remove("hyper-screen-kick"), 240);
+          }
+        }
+
+        const isMilestone = (combo === 4 || combo === 8 || combo === 15 || (combo >= 20 && combo % 5 === 0));
         if (banner && tierEl && comboEl) {
-          const labels = ["HIT!", "NICE!", "FEVER!!", "SUPER FEVER!!", "確変 MAX FEVER!!"];
+          const labels = ["HIT!", "COMBO RUSH!!", "FEVER!!", "SUPER FEVER!!", "確変 MAX FEVER!!"];
           tierEl.textContent = labels[tier];
           comboEl.textContent = combo >= 2 ? `${combo} COMBO!!` : "";
-          banner.classList.remove("show", "tier-0", "tier-1", "tier-2", "tier-3", "tier-4");
+          banner.classList.remove("show", "milestone", "tier-0", "tier-1", "tier-2", "tier-3", "tier-4");
           void banner.offsetWidth;
           banner.classList.add("show", `tier-${tier}`);
+          if (isMilestone) banner.classList.add("milestone");
           if (pachinkoTimer !== null) clearTimeout(pachinkoTimer);
-          pachinkoTimer = setTimeout(() => banner.classList.remove("show"), 740);
+          pachinkoTimer = setTimeout(() => banner.classList.remove("show", "milestone"), isMilestone ? 1020 : 740);
         }
         if (tier >= 1) {
           const sheen = document.getElementById("cardSheen");
@@ -2743,18 +3482,18 @@
             void sheen.offsetWidth;
             sheen.classList.add("sweep");
           }
-        }
-        if (tier >= 3) {
           const card = document.getElementById("quizCard");
           if (card) {
-            card.classList.remove("hyper-punch");
+            const pCls = tier >= 2 ? "hyper-punch-big" : "hyper-punch";
+            card.classList.remove("hyper-punch", "hyper-punch-big");
             void card.offsetWidth;
-            card.classList.add("hyper-punch");
-            setTimeout(() => card.classList.remove("hyper-punch"), 200);
+            card.classList.add(pCls);
+            setTimeout(() => card.classList.remove(pCls), 250);
           }
         }
       } else {
-        if (banner) banner.classList.remove("show");
+        resetComboVisuals();
+        if (banner) banner.classList.remove("show", "milestone");
         const card = document.getElementById("quizCard");
         if (card) {
           card.classList.remove("hyper-shake");
@@ -2785,13 +3524,16 @@
       document.body.classList.toggle("hyper-turbo", nextLevel === 2);
 
       if (nextLevel === 2) {
-        updateHyperTierClasses(getComboTier(hyperCombo));
+        const curTier = getComboTier(hyperCombo);
+        updateHyperTierClasses(curTier);
+        updateComboHud(hyperCombo, curTier);
         startHyperCanvas();
       } else {
         updateHyperTierClasses(0);
+        resetComboVisuals();
         stopHyperCanvas();
         const banner = document.getElementById("pachinkoBanner");
-        if (banner) banner.classList.remove("show");
+        if (banner) banner.classList.remove("show", "milestone");
       }
 
       if (persist) {
@@ -3313,6 +4055,7 @@
 
     /* タブ切り替え */
     function showHomeTab() {
+      document.body.classList.remove("in-quiz-view");
       document.getElementById("homeArea").style.display = "flex";
       document.getElementById("quizArea").style.display = "none";
       document.getElementById("wordbookArea").style.display = "none";
@@ -3326,6 +4069,7 @@
 
     function showQuizTab() {
       const unit = getActiveUnit();
+      document.body.classList.add("in-quiz-view");
       document.getElementById("homeArea").style.display = "none";
       document.getElementById("quizArea").style.display = "flex";
       document.getElementById("wordbookArea").style.display = "none";
@@ -3339,6 +4083,7 @@
 
     function showWordbookTab() {
       const unit = getActiveUnit();
+      document.body.classList.remove("in-quiz-view");
       document.getElementById("homeArea").style.display = "none";
       document.getElementById("quizArea").style.display = "none";
       document.getElementById("wordbookArea").style.display = "flex";
