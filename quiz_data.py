@@ -117,7 +117,7 @@ for idx, item in enumerate(words_data):
     w_pos = item["pos"]
     w_meaning = item["meaning"]
     
-    other_meanings = [x["meaning"] for x in words_data if x["meaning"] != w_meaning and x["no"] != w_no]
+    other_meanings = list(dict.fromkeys(x["meaning"] for x in words_data if x["meaning"] != w_meaning and x["no"] != w_no))
     dummy_meanings = random.sample(other_meanings, 9)
     choices_meaning = [w_meaning] + dummy_meanings
     random.shuffle(choices_meaning)
@@ -136,7 +136,7 @@ for idx, item in enumerate(words_data):
         "notes": item["notes"]
     })
     
-    other_words = [x["word"] for x in words_data if x["word"] != w_word and x["no"] != w_no]
+    other_words = list(dict.fromkeys(x["word"] for x in words_data if x["word"] != w_word and x["meaning"] != w_meaning and x["no"] != w_no))
     dummy_words = random.sample(other_words, 9)
     choices_word = [w_word] + dummy_words
     random.shuffle(choices_word)

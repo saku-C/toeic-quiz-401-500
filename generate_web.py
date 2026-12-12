@@ -2772,15 +2772,25 @@ html_content = f'''<!DOCTYPE html>
       }});
     }}
 
+    function shuffleArray(arr) {{
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {{
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }}
+      return copy;
+    }}
+
     function generateDynamicChoices(targetItem, mode) {{
       const isEnJa = (mode === "en_ja");
       const correctAnswer = isEnJa ? targetItem.meaning : targetItem.word;
 
       const others = getActiveWords().filter(w => w.no !== targetItem.no);
-      const shuffledOthers = [...others].sort(() => Math.random() - 0.5);
+      const shuffledOthers = shuffleArray(others);
 
       const dummyAnswers = [];
       for (const item of shuffledOthers) {{
+        if (!isEnJa && item.meaning === targetItem.meaning) continue;
         const ans = isEnJa ? item.meaning : item.word;
         if (ans !== correctAnswer && !dummyAnswers.includes(ans)) {{
           dummyAnswers.push(ans);
@@ -2788,8 +2798,7 @@ html_content = f'''<!DOCTYPE html>
         if (dummyAnswers.length === 9) break;
       }}
 
-      const choices = [correctAnswer, ...dummyAnswers];
-      choices.sort(() => Math.random() - 0.5);
+      const choices = shuffleArray([correctAnswer, ...dummyAnswers]);
 
       const correctLetter = CHOICE_KEYS[choices.indexOf(correctAnswer)];
 

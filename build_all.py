@@ -304,7 +304,7 @@ except PermissionError:
     print(f"Notice: {excel_path} is open in Excel, skipped rewrite.")
 
 # 旧ファイル名・和名ファイル名にもコピー保存
-for alias_excel in ["TOEIC_Words_401-500_100Quiz.xlsx", "TOEIC単語501-600_100問10択クイズ.xlsx", "TOEIC単語401-500_100問10択クイズ.xlsx"]:
+for alias_excel in ["TOEIC単語501-600_100問10択クイズ.xlsx"]:
     try:
         shutil.copyfile(excel_path, os.path.join(OUTPUT_DIR, alias_excel))
         print(f"Copied Excel to {alias_excel}")
@@ -325,7 +325,7 @@ try:
 except PermissionError:
     print(f"Notice: {csv_words_file} is open in Excel, skipped rewrite.")
 
-for alias_csv in ["TOEIC_Words_401-500_List.csv", "TOEIC単語一覧_501-600.csv", "TOEIC単語一覧_401-500.csv"]:
+for alias_csv in ["TOEIC単語一覧_501-600.csv"]:
     try:
         shutil.copyfile(csv_words_file, os.path.join(OUTPUT_DIR, alias_csv))
         print(f"Copied CSV to {alias_csv}")
